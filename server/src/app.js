@@ -11,6 +11,9 @@ app.post('/api/auth/register', async (req, res) => {
   if (!email) {
     return res.status(400).json({ message: 'Email is required' })
   }
+  if(!password){
+    return res.status(400).json({message:'passwor is requied'})
+  }
 
   if (await User.findOne({ email })) {
     return res.status(409).json({ message: 'Email is already registered' })
