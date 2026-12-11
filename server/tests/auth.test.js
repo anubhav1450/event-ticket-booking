@@ -27,6 +27,10 @@ describe('POST /api/auth/register', () => {
     const res = await request(app).post('/api/auth/register').send({ name: 'Test User', password: 'secret123'})
      expect(res.status).toBe(400)
 })
+  it('return 400 when password is missing', async()=>{
+        const res = await request(app).post('/api/auth/register').send({name : 'Test User', email:'nopass@example.com'})
+        expect(res.status).toBe(400);
+    })
     it('returns 409 when email is already registered', async () => {
   const user = { name: 'Test User', email: 'dup@example.com', password: 'secret123' }
   await request(app).post('/api/auth/register').send(user)
