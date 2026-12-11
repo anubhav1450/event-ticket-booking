@@ -62,3 +62,41 @@ describe('POST /api/events', () => {
     expect(res.status).toBe(400)
   })
 })
+const as = (role, method, url) =>
+  request(app)[method](url).set('Authorization', `Bearer ${tokenFor(role)}`)
+
+describe('GET, PUT, DELETE /api/events', () => {
+  it('lists only upcoming events', async () => {
+    await createEvent('admin')
+    await createEvent('admin', { ...event, eventCode: 'OLD', date: '2020-01-01' })
+
+    const res = await as('user', 'get', '/api/events')
+
+    expect(res.body.map((e) => e.eventCode)).toEqual(['EVT001'])
+  })
+
+  it('searches by name and price range', async () => {
+    await createEvent('admin')
+    await createEvent('admin', { ...event, eventCode: 'EVT002', name: 'Tech Talk', price: 100 })
+
+    const res = await as('user', 'get', '/api/events/search?name=rock&minPrice=200&maxPrice=600')
+
+    expect(res.body.map((e) => e.eventCode)).toEqual(['EVT001'])
+  })
+
+  it('lets an admin update an event', async () => {
+    const { body } = await createEvent('admin')
+
+    const res = await as('admin', 'put', `/api/events/${body._id}`).send({ price: 900 })
+
+    expect(res.body.price).toBe(900)
+  })
+
+  it('lets an admin delete an event', async () => {
+    const { body } = await createEvent('admin')
+
+    const res = await as('admin', 'delete', `/api/events/${body._id}`)
+
+    expect(res.status).toBe(204)
+  })
+})
