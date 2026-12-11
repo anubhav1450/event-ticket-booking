@@ -1,6 +1,19 @@
-import { describe, it, expect } from 'vitest'
+import 'dotenv/config'
+import mongoose from 'mongoose'
+import { describe, it, expect, beforeAll, beforeEach, afterAll } from 'vitest'
 import request from 'supertest'
 import app from '../src/app.js'
+
+// Tests use a separate database so real data stays safe
+const testUri = process.env.MONGO_URI.replace('/ticketing?', '/ticketing_test?')
+
+beforeAll(() => mongoose.connect(testUri))
+beforeEach(async () => {
+  for (const c of Object.values(mongoose.connection.collections)) {
+    await c.deleteMany({})
+  }
+})
+afterAll(() => mongoose.disconnect())
 
 describe('POST /api/auth/register', () => {
   it('creates a user and returns 201', async () => {
@@ -13,5 +26,13 @@ describe('POST /api/auth/register', () => {
     it('return 400 when email is missing', async()=>{
     const res = await request(app).post('/api/auth/register').send({ name: 'Test User', password: 'secret123'})
      expect(res.status).toBe(400)
+})
+    it('returns 409 when email is already registered', async () => {
+  const user = { name: 'Test User', email: 'dup@example.com', password: 'secret123' }
+  await request(app).post('/api/auth/register').send(user)
+
+  const res = await request(app).post('/api/auth/register').send(user)
+
+  expect(res.status).toBe(409)
 })
 })
