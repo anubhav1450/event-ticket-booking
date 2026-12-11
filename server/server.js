@@ -1,6 +1,6 @@
-const express = require('express')
+import app from "./src/app.js";
 
-const app =express();
+
 
 app.listen(3000)
 
