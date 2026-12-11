@@ -32,4 +32,29 @@ describe('bookings', () => {
     expect(res.body.totalPrice).toBe(1000)
     expect((await Event.findById(event.id)).seats).toBe(8)
   })
+  const bookNew = async (tickets, changes) => {
+  const event = await Event.create({
+    eventCode: 'EVT002', name: 'Rock Night', venue: 'City Hall', category: 'concert',
+    date: '2030-01-01', price: 500, seats: 10, ...changes,
+  })
+  const res = await request(app)
+    .post(`/api/events/${event.id}/book`)
+    .set('Authorization', `Bearer ${token}`)
+    .send({ tickets })
+
+  return { res, seats: (await Event.findById(event.id)).seats }
+}
+
+it.each([0, 1.5, 11, '2'])('rejects %s tickets and keeps seats', async (tickets) => {
+  const { res, seats } = await bookNew(tickets)
+
+  expect(res.status).toBe(400)
+  expect(seats).toBe(10)
+})
+
+it('rejects booking a past event', async () => {
+  const { res } = await bookNew(1, { date: '2020-01-01' })
+
+  expect(res.status).toBe(400)
+})
 })
