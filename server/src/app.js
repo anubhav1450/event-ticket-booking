@@ -3,14 +3,12 @@ import bcrypt from 'bcryptjs'
 import User from './models/user.js'
 import jwt from 'jsonwebtoken'
 import eventRoutes from './routes/event.js'
+import bookingRoutes from './routes/booking.js'
 const app = express();
 
 app.use(express.json());
 app.use('/api/events', eventRoutes)
-// app.get('/api/events', requireAuth, (req, res) => {
-//   res.json([])
-// })
-
+app.use('/api/bookings', bookingRoutes)
 app.post('/api/auth/register', async (req, res) => {
   const { name, email, password } = req.body
 

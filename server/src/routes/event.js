@@ -72,4 +72,18 @@ router.post('/:id/book', async (req, res) => {
   })
   res.status(201).json(booking)
 })
+router.post('/:id/add-seats', requireAdmin, async (req, res) => {
+  const { seats } = req.body
+  if (!Number.isInteger(seats) || seats < 1) {
+    return res.status(400).json({ message: 'Seats must be a whole number of at least 1' })
+  }
+
+  const event = await Event.findByIdAndUpdate(
+    req.params.id,
+    { $inc: { seats } },
+    { returnDocument: 'after' },
+  )
+  if (!event) return res.status(404).json({ message: 'Event not found' })
+  res.json(event)
+})
 export default router

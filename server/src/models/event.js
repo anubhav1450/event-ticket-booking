@@ -9,5 +9,4 @@ const eventSchema = new mongoose.Schema({
   price: { type: Number, required: true, min: 0 },
   seats: { type: Number, required: true, min: 0 },
 })
-
 export default mongoose.model('Event', eventSchema)
