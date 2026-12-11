@@ -57,4 +57,58 @@ it('rejects booking a past event', async () => {
 
   expect(res.status).toBe(400)
 })
+const bob = jwt.sign({ id: new mongoose.Types.ObjectId(), role: 'user' }, process.env.JWT_SECRET)
+const admin = jwt.sign({ id: new mongoose.Types.ObjectId(), role: 'admin' }, process.env.JWT_SECRET)
+
+const post = (who, url, body) =>
+  request(app).post(url).set('Authorization', `Bearer ${who}`).send(body)
+
+const makeEvent = () =>
+  Event.create({
+    eventCode: 'EVT003', name: 'Rock Night', venue: 'City Hall', category: 'concert',
+    date: '2030-01-01', price: 500, seats: 10,
+  })
+
+const bookTwo = async () => {
+  const event = await makeEvent()
+  const { body } = await post(token, `/api/events/${event.id}/book`, { tickets: 2 })
+  return { event, cancelUrl: `/api/bookings/${body._id}/cancel` }
+}
+
+it('shows only my own bookings', async () => {
+  const { event } = await bookTwo()
+  await post(bob, `/api/events/${event.id}/book`, { tickets: 3 })
+
+  const res = await request(app).get('/api/bookings/me').set('Authorization', `Bearer ${token}`)
+
+  expect(res.body.map((b) => b.tickets)).toEqual([2])
+})
+
+it('cancels once and returns the seats', async () => {
+  const { event, cancelUrl } = await bookTwo()
+
+  expect((await post(token, cancelUrl)).body.status).toBe('cancelled')
+  expect((await post(token, cancelUrl)).status).toBe(400)
+  expect((await Event.findById(event.id)).seats).toBe(10)
+})
+
+it('does not let another user cancel', async () => {
+  const { cancelUrl } = await bookTwo()
+
+  expect((await post(bob, cancelUrl)).status).toBe(403)
+})
+
+it('does not cancel after the event has started', async () => {
+  const { event, cancelUrl } = await bookTwo()
+  await Event.findByIdAndUpdate(event.id, { date: '2020-01-01' })
+
+  expect((await post(token, cancelUrl)).status).toBe(400)
+})
+
+it('lets an admin add seats', async () => {
+  const event = await makeEvent()
+  const res = await post(admin, `/api/events/${event.id}/add-seats`, { seats: 50 })
+
+  expect(res.body.seats).toBe(60)
+})
 })
