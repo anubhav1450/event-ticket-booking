@@ -36,3 +36,26 @@ describe('POST /api/auth/register', () => {
   expect(res.status).toBe(409)
 })
 })
+
+describe('POST /api/auth/login', () => {
+  const user = { name: 'Test User', email: 'login@example.com', password: 'secret123' }
+
+  beforeEach(() => request(app).post('/api/auth/register').send(user))
+
+  it('returns a token for correct email and password', async () => {
+    const res = await request(app)
+      .post('/api/auth/login')
+      .send({ email: user.email, password: user.password })
+
+    expect(res.status).toBe(200)
+    expect(res.body.token).toBeDefined()
+  })
+
+  it('returns 401 for a wrong password', async () => {
+    const res = await request(app)
+      .post('/api/auth/login')
+      .send({ email: user.email, password: 'wrong-password' })
+
+    expect(res.status).toBe(401)
+  })
+})
