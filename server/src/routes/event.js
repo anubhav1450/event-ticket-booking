@@ -5,8 +5,43 @@ import { requireAuth, requireAdmin } from '../middleware/auth.js'
 const router = Router()
 router.use(requireAuth)
 
-router.get('/', (req, res) => {
-  res.json([])
+const upcoming = () => ({ date: { $gt: new Date() } })
+
+// Treats user input as plain text inside a regular expression
+const contains = (text) => new RegExp(String(text).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i')
+
+router.get('/', async (req, res) => {
+  res.json(await Event.find(upcoming()).sort({ date: 1 }))
+})
+
+router.get('/search', async (req, res) => {
+  const { name, venue, category, from, to, minPrice, maxPrice } = req.query
+  const filters = [upcoming()]
+
+  if (name) filters.push({ name: contains(name) })
+  if (venue) filters.push({ venue: contains(venue) })
+  if (category) filters.push({ category: contains(category) })
+  if (from) filters.push({ date: { $gte: from } })
+  if (to) filters.push({ date: { $lte: to } })
+  if (minPrice) filters.push({ price: { $gte: minPrice } })
+  if (maxPrice) filters.push({ price: { $lte: maxPrice } })
+
+  res.json(await Event.find({ $and: filters }).sort({ date: 1 }))
+})
+
+router.put('/:id', requireAdmin, async (req, res) => {
+  const event = await Event.findByIdAndUpdate(req.params.id, req.body, {
+    returnDocument: 'after',
+    runValidators: true,
+  })
+  if (!event) return res.status(404).json({ message: 'Event not found' })
+  res.json(event)
+})
+
+router.delete('/:id', requireAdmin, async (req, res) => {
+  const event = await Event.findByIdAndDelete(req.params.id)
+  if (!event) return res.status(404).json({ message: 'Event not found' })
+  res.status(204).end()
 })
 
 router.post('/', requireAdmin, async (req, res) => {
