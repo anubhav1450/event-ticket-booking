@@ -1,6 +1,7 @@
 import express from 'express'
 import bcrypt from 'bcryptjs'
 import User from './models/user.js'
+import jwt from 'jsonwebtoken'
 const app = express();
 
 app.use(express.json());
@@ -21,6 +22,20 @@ app.post('/api/auth/register', async (req, res) => {
 
   res.status(201).json({ message: 'success' })
 })
+app.post('/api/auth/login', async (req, res) => {
+  const { email, password = '' } = req.body
+  const user = await User.findOne({ email })
 
+  // Same message for both cases, so nobody can guess which emails exist
+  if (!user || !(await bcrypt.compare(password, user.password))) {
+    return res.status(401).json({ message: 'Invalid email or password' })
+  }
+
+  const token = jwt.sign({ id: user._id, role: user.role }, process.env.JWT_SECRET, {
+    expiresIn: '1d',
+  })
+
+  res.json({ token })
+})
 
 export default app;
