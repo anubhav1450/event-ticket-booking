@@ -1,6 +1,7 @@
 import { Router } from 'express'
 import Event from '../models/event.js'
 import { requireAuth, requireAdmin } from '../middleware/auth.js'
+import Booking from '../models/booking.js'
 
 const router = Router()
 router.use(requireAuth)
@@ -48,5 +49,16 @@ router.post('/', requireAdmin, async (req, res) => {
   const event = await Event.create(req.body)
   res.status(201).json(event)
 })
+router.post('/:id/book', async (req, res) => {
+  const { tickets } = req.body
+  const event = await Event.findByIdAndUpdate(req.params.id, { $inc: { seats: -tickets } })
 
+  const booking = await Booking.create({
+    user: req.user.id,
+    event: event._id,
+    tickets,
+    totalPrice: event.price * tickets,
+  })
+  res.status(201).json(booking)
+})
 export default router
