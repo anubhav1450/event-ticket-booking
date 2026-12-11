@@ -2,13 +2,15 @@ import express from 'express'
 import bcrypt from 'bcryptjs'
 import User from './models/user.js'
 import jwt from 'jsonwebtoken'
-import { requireAuth } from './middleware/auth.js'
+import eventRoutes from './routes/event.js'
 const app = express();
 
 app.use(express.json());
-app.get('/api/events', requireAuth, (req, res) => {
-  res.json([])
-})
+app.use('/api/events', eventRoutes)
+// app.get('/api/events', requireAuth, (req, res) => {
+//   res.json([])
+// })
+
 app.post('/api/auth/register', async (req, res) => {
   const { name, email, password } = req.body
 
@@ -44,5 +46,13 @@ app.post('/api/auth/login', async (req, res) => {
 
   res.json({ token })
 })
-
+// Turns database errors into clear responses
+app.use((err, req, res, next) => {
+  if (err.code === 11000) return res.status(409).json({ message: 'Event code already exists' })
+  if (err.name === 'ValidationError' || err.name === 'CastError') {
+    return res.status(400).json({ message: err.message })
+  }
+  console.error(err)
+  res.status(500).json({ message: 'Something went wrong' })
+})
 export default app;

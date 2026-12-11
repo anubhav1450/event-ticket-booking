@@ -11,3 +11,11 @@ export function requireAuth(req, res, next) {
     res.status(401).json({ message: 'Please log in to continue' })
   }
 }
+
+// Use after requireAuth
+export function requireAdmin(req, res, next) {
+  if (req.user.role !== 'admin') {
+    return res.status(403).json({ message: 'Only admins can do this' })
+  }
+  next()
+}
