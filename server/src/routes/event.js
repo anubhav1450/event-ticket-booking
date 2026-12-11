@@ -51,7 +51,18 @@ router.post('/', requireAdmin, async (req, res) => {
 })
 router.post('/:id/book', async (req, res) => {
   const { tickets } = req.body
-  const event = await Event.findByIdAndUpdate(req.params.id, { $inc: { seats: -tickets } })
+  if (!Number.isInteger(tickets) || tickets < 1) {
+    return res.status(400).json({ message: 'Tickets must be a whole number of at least 1' })
+  }
+
+  // Check and reduce seats in one step, so two people cannot take the same seat
+  const event = await Event.findOneAndUpdate(
+    { _id: req.params.id, ...upcoming(), seats: { $gte: tickets } },
+    { $inc: { seats: -tickets } },
+  )
+  if (!event) {
+    return res.status(400).json({ message: 'Not enough seats, or the event has already started' })
+  }
 
   const booking = await Booking.create({
     user: req.user.id,
