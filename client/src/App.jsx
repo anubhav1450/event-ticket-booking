@@ -8,6 +8,7 @@ import Navbar from './components/Navbar.jsx'
 export default function App() {
   return (
     <BrowserRouter>
+    <Navbar />
       <Routes>
         <Route path="/" element={<Navigate to="/login" />} />
         <Route path="/login" element={<Login />} />
