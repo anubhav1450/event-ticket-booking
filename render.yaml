@@ -1,0 +1,17 @@
+# Render reads this file and fills in the backend settings for us.
+# The secret values are typed in the Render dashboard, never saved in git.
+services:
+  - type: web
+    name: ticket-booking-api
+    runtime: node
+    rootDir: server
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: MONGO_URI
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: CLIENT_URL
+        sync: false
