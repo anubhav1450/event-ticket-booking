@@ -21,8 +21,8 @@ export default function MyBookings() {
   async function cancel(id) {
     try {
       await api(`/api/bookings/${id}/cancel`, { method: 'POST' })
+      await loadBookings() // refresh the list first, so the status is already updated
       setMessage('Booking cancelled')
-      loadBookings()
     } catch (err) {
       setMessage(err.message)
     }
@@ -46,7 +46,7 @@ export default function MyBookings() {
             <li key={booking._id} className="flex items-center justify-between border p-3">
               <div>
                 <p className="font-bold">{event ? event.name : 'Event removed'}</p>
-                <p>{booking.tickets} tickets · ₹{booking.totalPrice}</p>
+                <p>{booking.tickets} {booking.tickets === 1 ? 'ticket' : 'tickets'} · ₹{booking.totalPrice}</p>
                 <p>Booked on {new Date(booking.createdAt).toLocaleString()}</p>
                 <p className={booking.status === 'cancelled' ? 'text-red-600' : 'text-green-700'}>
                   {booking.status}
