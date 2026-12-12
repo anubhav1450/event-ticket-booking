@@ -3,6 +3,9 @@
 A small website where people can book tickets for events.
 Admins add and manage the events. It is built test-first (TDD).
 
+**Live:** https://event-ticket-booking-vert-six.vercel.app
+(the backend runs on Render's free plan, so the first request after a pause can take up to a minute)
+
 ## What it can do
 
 **Everyone (after login)**
