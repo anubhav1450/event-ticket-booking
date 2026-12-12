@@ -20,7 +20,6 @@ describe('POST /api/auth/register', () => {
     const res = await request(app)
       .post('/api/auth/register')
       .send({ name: 'Test User', email: 'test@example.com', password: 'secret123' })
-
     expect(res.status).toBe(201)
   })
     it('return 400 when email is missing', async()=>{
