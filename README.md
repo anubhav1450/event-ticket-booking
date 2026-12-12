@@ -1,20 +1,153 @@
 # Event Ticket Booking System
 
-Full-stack event ticket booking system, built test-first.
+A small website where people can book tickets for events.
+Admins add and manage the events. It is built test-first (TDD).
 
-## Project structure
-- `server/` - REST API (Node.js, Express, MongoDB)
-- `client/` - single-page app (React, Tailwind)
-- `prompts/` - AI chat history
+## What it can do
 
-## Setup
-To be written as the project is built.
+**Everyone (after login)**
+- Register and log in
+- See upcoming events and search them (name, venue, category, date, price)
+- Book tickets (choose how many)
+- See "My Bookings" and cancel a booking before the event starts
+
+**Admins only**
+- Add, edit and delete events
+- Add more seats to an event
+
+## Built with
+
+- **Backend:** Node.js, Express, MongoDB (Mongoose), JWT login
+- **Frontend:** React, Tailwind CSS (Vite)
+- **Tests:** Vitest and Supertest
+
+## How to run it
+
+You need Node.js 20 or newer and a MongoDB database (a free MongoDB Atlas cluster is fine).
+
+### 1. Backend
+
+```bash
+cd server
+npm install
+```
+
+Copy `server/.env.example` to `server/.env` and fill in your values:
+
+```
+MONGO_URI=mongodb+srv://USER:PASSWORD@CLUSTER.mongodb.net/ticketing?retryWrites=true&w=majority
+JWT_SECRET=any-long-random-text
+```
+
+Important: keep the database name `ticketing` in `MONGO_URI`. The tests
+automatically use a separate database called `ticketing_test`.
+
+Create an admin account, then start the server:
+
+```bash
+npm run seed:admin -- "Admin" admin@example.com YourPassword
+npm start
+```
+
+The API runs on http://localhost:3000
+
+### 2. Frontend
+
+In a second terminal:
+
+```bash
+cd client
+npm install
+npm run dev
+```
+
+Open http://localhost:5173 and log in.
+
+## Run the tests
+
+```bash
+cd server
+npm test
+```
 
 ## Test report
-To be added.
+
+Last run: **5 test files, 30 tests, all passed.**
+
+| File | What it checks | Tests |
+|---|---|---|
+| `auth.test.js` | register and login | 7 |
+| `admin.test.js` | admin accounts, role cannot be faked | 2 |
+| `cors.test.js` | frontend is allowed to call the API | 1 |
+| `event.test.js` | events: add, list, search, update, delete | 9 |
+| `booking.test.js` | book, cancel, my bookings, add seats | 11 |
+
+The frontend was checked by hand (see Screenshots). It has no automated tests yet.
+
+## API
+
+| Method | URL | Who |
+|---|---|---|
+| POST | `/api/auth/register` | anyone |
+| POST | `/api/auth/login` | anyone |
+| GET | `/api/events` | logged in |
+| GET | `/api/events/search` | logged in |
+| POST | `/api/events` | admin |
+| PUT | `/api/events/:id` | admin |
+| DELETE | `/api/events/:id` | admin |
+| POST | `/api/events/:id/add-seats` | admin |
+| POST | `/api/events/:id/book` | logged in |
+| GET | `/api/bookings/me` | logged in |
+| POST | `/api/bookings/:id/cancel` | owner of the booking |
+
+## Rules the app follows
+
+- Two events cannot have the same event code
+- Tickets must be a whole number, at least 1, and not more than the seats left
+- Past events cannot be booked
+- Every booking stores the user, event, tickets, total price, time and status
+- Only the person who booked can cancel, only before the event starts, and only once.
+  Cancelling gives the seats back
+
+## Folder structure
+
+```
+server/src/
+  routes/       which URL goes where
+  controllers/  read the request, send the answer
+  services/     the real rules (seats, price, cancel)
+  middleware/   login check, admin check, error handling
+  models/       database shapes
+  utils/        small helpers
+client/src/
+  pages/        Login, Register, Events, MyBookings, Admin
+  components/   Navbar
+```
 
 ## Screenshots
-To be added.
+
+**Login**
+
+![Login page](docs/screenshots/login.jpg)
+
+**Events (search and book)**
+
+![Events page](docs/screenshots/events.jpg)
+
+**My bookings (with cancel)**
+
+![My bookings page](docs/screenshots/my-bookings.jpg)
+
+**Admin (add, edit, delete events and add seats)**
+
+![Admin page](docs/screenshots/admin.jpg)
 
 ## My AI Usage
-- **Claude (Claude Code):** created the initial repository structure and this README skeleton.
+
+(to be added)
+
+## What I would do next
+
+- Frontend tests
+- Nicer design
+- Deploy and add CI
