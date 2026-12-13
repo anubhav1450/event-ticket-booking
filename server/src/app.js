@@ -5,17 +5,28 @@ import bookingRoutes from './routes/bookings.js'
 import cors from 'cors'
 import helmet from 'helmet'
 import { errorHandler } from './middleware/errorHandler.js'
+import { authLimiter } from './middleware/rateLimit.js'
 
-const app = express()
-// The frontend is on another origin, so its browser must be allowed to read our answers
-app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }))
-app.use(cors({ origin: process.env.CLIENT_URL || 'http://localhost:5173' }))
-app.use(express.json())
+// authMax: how many login/register requests one visitor may make in 15 minutes
+export function createApp({ authMax = Number(process.env.AUTH_RATE_LIMIT_MAX) || 10 } = {}) {
+  const app = express()
 
-app.use('/api/auth', authRoutes)
-app.use('/api/events', eventRoutes)
-app.use('/api/bookings', bookingRoutes)
+  // Render puts a proxy in front of the server. Trust that one proxy, so the limiter
+  // sees the real visitor address instead of counting everybody as the proxy.
+  app.set('trust proxy', 1)
 
-app.use(errorHandler)
+  // The frontend is on another origin, so its browser must be allowed to read our answers
+  app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }))
+  app.use(cors({ origin: process.env.CLIENT_URL || 'http://localhost:5173' }))
+  app.use(express.json())
 
-export default app
+  app.use('/api/auth', authLimiter({ max: authMax }), authRoutes)
+  app.use('/api/events', eventRoutes)
+  app.use('/api/bookings', bookingRoutes)
+
+  app.use(errorHandler)
+
+  return app
+}
+
+export default createApp()
