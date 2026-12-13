@@ -7,7 +7,8 @@ import { getTestUri } from './helpers/testDb.js'
 
 beforeAll(async () => {
   await mongoose.connect(getTestUri(process.env.MONGO_URI))
-  await Promise.all([Event.init(), Booking.init()])
+  // Make the test database match the schema exactly (also removes indexes the schema no longer has)
+  await Promise.all([Event.syncIndexes(), Booking.syncIndexes()])
 })
 afterAll(() => mongoose.disconnect())
 
