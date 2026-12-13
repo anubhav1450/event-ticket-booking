@@ -68,3 +68,52 @@ describe('POST /api/auth/login', () => {
     expect(res.status).toBe(401)
   })
 })
+describe('input validation on register and login', () => {
+  const good = { name: 'Test User', email: 'valid@example.com', password: 'secret' }
+  const register = (body) => request(app).post('/api/auth/register').send(body)
+  const login = (body) => request(app).post('/api/auth/login').send(body)
+
+  it('accepts a password of exactly 6 characters', async () => {
+    expect((await register(good)).status).toBe(201)
+  })
+
+  it('rejects a password shorter than 6 characters', async () => {
+    const res = await register({ ...good, password: '12345' })
+
+    expect(res.status).toBe(400)
+    expect(res.body.message).toMatch(/at least 6/)
+  })
+
+  it('rejects an email that is not an email', async () => {
+    expect((await register({ ...good, email: 'not-an-email' })).status).toBe(400)
+  })
+
+  it('rejects values that are not text', async () => {
+    expect((await register({ ...good, email: { $ne: null } })).status).toBe(400)
+    expect((await register({ ...good, name: { first: 'A' } })).status).toBe(400)
+    expect((await register({ ...good, password: 123456 })).status).toBe(400)
+  })
+
+  it('still ignores a role sent during registration', async () => {
+    expect((await register({ ...good, role: 'admin' })).status).toBe(201)
+  })
+
+  it('login rejects a Mongo operator in place of the email', async () => {
+    await register(good)
+
+    const res = await login({ email: { $ne: null }, password: 'secret' })
+
+    expect(res.status).toBe(400)
+  })
+
+  it('login returns 400 when email or password is missing', async () => {
+    expect((await login({ password: 'secret' })).status).toBe(400)
+    expect((await login({ email: good.email })).status).toBe(400)
+  })
+
+  it('login keeps the same 401 for a wrong password', async () => {
+    await register(good)
+
+    expect((await login({ email: good.email, password: 'wrong-pass' })).status).toBe(401)
+  })
+})
