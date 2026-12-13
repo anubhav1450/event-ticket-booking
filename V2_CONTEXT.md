@@ -66,7 +66,7 @@ prompts/               empty (to be filled in v2)
 
 ## Known gaps in v1
 - (Fixed in v1) Test database URI now goes through `getTestUri()` in `server/tests/helpers/testDb.js`, which refuses any database that is not `ticketing`.
-- Frontend tests exist (29, added after the screens were built; Register not covered). Input is validated with zod (min password 6) on register, login, event create/update, book and add-seats; helmet is on; login and register are rate limited (in memory, `trust proxy` 1). Search filters are not validated and other routes have no limit.
+- Frontend tests exist (40, added after the screens were built; Register not covered). Input is validated with zod (min password 6) on register, login, event create/update, book and add-seats; helmet is on; login and register are rate limited (in memory, `trust proxy` 1). Search filters are not validated and other routes have no limit.
 - No logging or caching. Done in v2: pagination, a health endpoint and indexes.
 - Basic UI only; no seat selection, payments, email, password reset or refresh tokens.
 - Free Render plan sleeps when idle.
