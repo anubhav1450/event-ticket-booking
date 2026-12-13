@@ -20,6 +20,9 @@ export function createApp({ authMax = Number(process.env.AUTH_RATE_LIMIT_MAX) ||
   app.use(cors({ origin: process.env.CLIENT_URL || 'http://localhost:5173' }))
   app.use(express.json())
 
+  // No login needed: used to check the server is up (and to keep the free Render plan awake)
+  app.get('/api/health', (req, res) => res.json({ status: 'ok' }))
+
   app.use('/api/auth', authLimiter({ max: authMax }), authRoutes)
   app.use('/api/events', eventRoutes)
   app.use('/api/bookings', bookingRoutes)
