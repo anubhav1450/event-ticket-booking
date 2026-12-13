@@ -18,6 +18,10 @@ Admins add and manage the events. It is built test-first (TDD).
 - Add, edit and delete events
 - Add more seats to an event
 
+## Look and feel
+
+Styled with Tailwind only (no UI library). Cards for events and bookings, status badges, a loading skeleton, clear empty states, and success and error messages. It works from phone width up. Buttons and links have hover, press and focus effects, lists fade in one by one, and every animation is switched off for people who prefer reduced motion. Every input has a label, focus is always visible, and disabled buttons look disabled.
+
 ## Built with
 
 - **Backend:** Node.js, Express, MongoDB (Mongoose), JWT login
@@ -102,7 +106,7 @@ Last run: **10 test files, 114 tests, all passed.**
 
 ### Frontend (`cd client && npm test`)
 
-Last run: **7 test files, 40 tests, all passed.** They use Vitest and React Testing Library with `fetch` mocked, so no backend or database is needed.
+Last run: **8 test files, 43 tests, all passed.** They use Vitest and React Testing Library with `fetch` mocked, so no backend or database is needed.
 
 | File | What it checks | Tests |
 |---|---|---|
@@ -110,6 +114,7 @@ Last run: **7 test files, 40 tests, all passed.** They use Vitest and React Test
 | `Events.test.jsx` | events list, search filters and Clear, Book button (sold out, already started, hidden for admins), booking, paging | 15 |
 | `Navbar.test.jsx` | menu links for users and admins, logout | 4 |
 | `Pagination.test.jsx` | Previous / Next buttons | 3 |
+| `Message.test.jsx` | error and success notices are announced the right way | 3 |
 | `MyBookings.test.jsx` | bookings list, when Cancel shows, cancelling | 6 |
 | `Admin.test.jsx` | add event, delete (with confirm), add seats, server errors, non-admins redirected, paging | 8 |
 | `test/helpers.test.jsx` | the small test helpers | 2 |
@@ -170,6 +175,8 @@ client/src/
 
 ## Screenshots
 
+These screenshots were taken with **sample data** (a small mock API with made-up events and bookings, not the real database), so the events, names and prices are not real.
+
 **Login**
 
 ![Login page](docs/screenshots/login.jpg)
@@ -178,6 +185,10 @@ client/src/
 
 ![Events page](docs/screenshots/events.jpg)
 
+**Events, further down: low seats in orange, a sold-out event with its Book button turned off, and the page buttons**
+
+![Events page with a sold-out event and paging](docs/screenshots/events-sold-out.jpg)
+
 **My bookings (with cancel)**
 
 ![My bookings page](docs/screenshots/my-bookings.jpg)
@@ -185,6 +196,14 @@ client/src/
 **Admin (add, edit, delete events and add seats)**
 
 ![Admin page](docs/screenshots/admin.jpg)
+
+**On a phone (375 px wide): login, events and my bookings**
+
+<p>
+  <img src="docs/screenshots/login-mobile.jpg" alt="Login page on a phone" width="220">
+  <img src="docs/screenshots/events-mobile.jpg" alt="Events page on a phone" width="220">
+  <img src="docs/screenshots/my-bookings-mobile.jpg" alt="My bookings page on a phone" width="220">
+</p>
 
 ## My AI Usage
 
