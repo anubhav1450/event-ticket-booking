@@ -13,7 +13,7 @@ Built test-first (TDD). v1 is finished and deployed. v2 is the next iteration.
 
 ## Stack
 - Backend: Node, Express 5, Mongoose 9, MongoDB Atlas, bcryptjs, jsonwebtoken, cors, dotenv. ES modules.
-- Tests: Vitest + Supertest on the server, Vitest + React Testing Library on the client (server: 80 tests in 8 files, run with `--no-file-parallelism` because they share one test database; client: 29 tests in 6 files).
+- Tests: Vitest + Supertest on the server, Vitest + React Testing Library on the client (server: 114 tests in 10 files, run with `--no-file-parallelism` because they share one test database; client: 40 tests in 7 files).
 - Frontend: React 19, Vite 8, Tailwind v4, react-router-dom 7. Plain `useState`/`useEffect` and a small `fetch` helper (`client/src/api.js`).
 
 ## Folder layout
@@ -67,7 +67,7 @@ prompts/               empty (to be filled in v2)
 ## Known gaps in v1
 - (Fixed in v1) Test database URI now goes through `getTestUri()` in `server/tests/helpers/testDb.js`, which refuses any database that is not `ticketing`.
 - Frontend tests exist (29, added after the screens were built; Register not covered). Input is validated with zod (min password 6) on register, login, event create/update, book and add-seats; helmet is on; login and register are rate limited (in memory, `trust proxy` 1). Search filters are not validated and other routes have no limit.
-- No pagination, logging, health-check endpoint or caching.
+- No logging or caching. Done in v2: pagination, a health endpoint and indexes.
 - Basic UI only; no seat selection, payments, email, password reset or refresh tokens.
 - Free Render plan sleeps when idle.
 
@@ -75,7 +75,7 @@ prompts/               empty (to be filled in v2)
 1. CI/CD with GitHub Actions: run tests on pushes to main and on pull requests (done: `.github/workflows/ci.yml`); deploy only when they pass (needs a required check on `main`, see branch protection).
 2. Frontend tests (Vitest + React Testing Library) (done: Login, Events, Navbar, MyBookings, Admin; added after the screens, not test-first).
 3. Validation (zod or similar), helmet, rate limiting. Done: helmet, zod validation, rate limiting on login and register (with `trust proxy` for Render). Left: search filter validation, a limit for other routes.
-4. Scalability: pagination, indexes, logging, health check, transactions or idempotency for bookings.
+4. Scalability: pagination, indexes, health check (done); logging, transactions or idempotency for bookings (left).
 5. Product features: better responsive UI, admin dashboard, email confirmation, refresh tokens, password reset.
 
 ## How v2 is being built

@@ -85,7 +85,7 @@ GitHub Actions (`.github/workflows/ci.yml`) runs on every pull request and every
 
 ### Server (`cd server && npm test`)
 
-Last run: **8 test files, 80 tests, all passed.**
+Last run: **10 test files, 114 tests, all passed.**
 
 | File | What it checks | Tests |
 |---|---|---|
@@ -93,22 +93,25 @@ Last run: **8 test files, 80 tests, all passed.**
 | `admin.test.js` | admin accounts, role cannot be faked | 2 |
 | `cors.test.js` | frontend is allowed to call the API | 1 |
 | `security.test.js` | helmet headers are sent and CORS still works | 2 |
-| `event.test.js` | events: add, list, search, update, delete, and bad input is rejected | 24 |
+| `event.test.js` | events: add, list, search, update, delete, bad input is rejected, and paging | 53 |
 | `booking.test.js` | book, cancel, my bookings, add seats, admin cannot book, and bad input is rejected | 27 |
 | `rateLimit.test.js` | login and register are limited, one counter per visitor | 5 |
+| `health.test.js` | the health endpoint needs no login and is not rate limited | 2 |
+| `indexes.test.js` | the database indexes exist | 3 |
 | `testDb.test.js` | tests refuse to run on a database that is not `ticketing` | 4 |
 
 ### Frontend (`cd client && npm test`)
 
-Last run: **6 test files, 29 tests, all passed.** They use Vitest and React Testing Library with `fetch` mocked, so no backend or database is needed.
+Last run: **7 test files, 40 tests, all passed.** They use Vitest and React Testing Library with `fetch` mocked, so no backend or database is needed.
 
 | File | What it checks | Tests |
 |---|---|---|
 | `Login.test.jsx` | good login stores the token and moves on, bad login shows the error | 2 |
-| `Events.test.jsx` | events list, search filters and Clear, Book button (sold out, already started, hidden for admins), booking | 9 |
+| `Events.test.jsx` | events list, search filters and Clear, Book button (sold out, already started, hidden for admins), booking, paging | 15 |
 | `Navbar.test.jsx` | menu links for users and admins, logout | 4 |
+| `Pagination.test.jsx` | Previous / Next buttons | 3 |
 | `MyBookings.test.jsx` | bookings list, when Cancel shows, cancelling | 6 |
-| `Admin.test.jsx` | add event, delete (with confirm), add seats, server errors, non-admins redirected | 6 |
+| `Admin.test.jsx` | add event, delete (with confirm), add seats, server errors, non-admins redirected, paging | 8 |
 | `test/helpers.test.jsx` | the small test helpers | 2 |
 
 **These frontend tests were added after the screens were built. They were not written test-first** (the server was). To check that each one can really fail, I broke the matching behaviour on purpose once, saw the test fail, then put the code back.
@@ -121,8 +124,9 @@ The screens were also checked by hand (see Screenshots). Register is not covered
 |---|---|---|
 | POST | `/api/auth/register` | anyone |
 | POST | `/api/auth/login` | anyone |
-| GET | `/api/events` | logged in |
-| GET | `/api/events/search` | logged in |
+| GET | `/api/health` | anyone |
+| GET | `/api/events?page=1&limit=10` | logged in |
+| GET | `/api/events/search?page=1&limit=10` | logged in |
 | POST | `/api/events` | admin |
 | PUT | `/api/events/:id` | admin |
 | DELETE | `/api/events/:id` | admin |
@@ -137,6 +141,9 @@ The screens were also checked by hand (see Screenshots). Register is not covered
 - The password needs at least 6 characters
 - Security headers are added with helmet. CORS still lets only the frontend address call the API
 - Login and register are rate limited: 10 requests per 15 minutes for each visitor (change it with `AUTH_RATE_LIMIT_MAX`), then a 429 with a clear message. The server trusts one proxy (`trust proxy`), because Render puts a proxy in front of it. The counts are kept in memory, so they reset when the server restarts or wakes up
+- The event lists are paged: `page` (default 1) and `limit` (default 10, at most 50). The answer is `{ events, page, limit, total, totalPages }`. A page or limit that is not a whole number of at least 1 gets a 400. The events and admin pages have Previous / Next buttons
+- `GET /api/health` answers `{ "status": "ok" }` with no login, for checking that the server is up
+- Events are indexed by date, category, venue and name, and bookings by user (newest first). The search matches words anywhere in a name, venue or category, which an index cannot speed up, so the date index matters most
 - Not done yet: validating the search filters, and a limit for the other routes
 
 - Two events cannot have the same event code
