@@ -1,8 +1,5 @@
 import { z } from 'zod'
-
-// A missing field and a wrong type get different messages
-const text = (label) =>
-  z.string({ error: (issue) => (issue.input === undefined ? `${label} is required` : `${label} must be text`) })
+import { text } from './common.js'
 
 const email = text('Email').trim().pipe(z.email('Email is not valid'))
 
