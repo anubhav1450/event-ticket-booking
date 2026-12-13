@@ -36,18 +36,21 @@ export default function Events() {
 
   // Asks the backend for one page of events, using only the filters that are filled in
   // Paging and reloads use the applied search, so typing in the boxes without pressing Search changes nothing
-  async function loadEvents(currentFilters = filters, page = 1) {
-    setApplied(currentFilters)
+  // quiet: a reload after booking. If it fails, the list stays as it was and the "Booked" message is not replaced.
+  async function loadEvents(currentFilters = filters, page = 1, { quiet = false } = {}) {
     const filled = Object.entries(currentFilters).filter(([, value]) => value)
     const query = new URLSearchParams([...filled, ['page', page]]).toString()
     try {
       const data = await api(`/api/events/search?${query}`)
       setEvents(data.events)
       setPaging({ page: data.page, totalPages: data.totalPages })
+      setApplied(currentFilters) // only a search that worked becomes the applied one
       setFailed(null)
     } catch (err) {
-      setMessage({ type: 'error', text: err.message })
-      setFailed({ filters: currentFilters, page })
+      if (!quiet) {
+        setMessage({ type: 'error', text: err.message })
+        setFailed({ filters: currentFilters, page })
+      }
     }
     setLoaded(true)
   }
@@ -64,7 +67,7 @@ export default function Events() {
         body: { tickets: Number(tickets[event._id] || 1) },
       })
       setMessage({ type: 'success', text: `Booked ${event.name}` })
-      loadEvents(applied, paging.page) // stay on the same page and search
+      loadEvents(applied, paging.page, { quiet: true }) // stay on the same page and search
     } catch (err) {
       setMessage({ type: 'error', text: err.message })
     }

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { screen, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import Events from './Events.jsx'
 import { calls, loginAs, mockApi, pageOf, renderPage, sentBody } from '../test/helpers.jsx'
@@ -48,6 +48,45 @@ describe('Events page', () => {
 
     expect(await screen.findByText('Rock Night')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Try again' })).not.toBeInTheDocument()
+  })
+
+  it('a search that fails does not become the applied filters', async () => {
+    loginAs('user')
+    const fetchMock = mockApi((path) => {
+      if (path.includes('name=rock')) return { status: 500, body: { message: 'Something went wrong' } }
+      const page = Number(new URLSearchParams(path.split('?')[1]).get('page') || 1)
+      return { body: pageOf([event({ _id: `p${page}`, name: `Event on page ${page}` })], { page, total: 3, totalPages: 3 }) }
+    })
+    renderPage(<Events />, { path: '/events' })
+    await screen.findByText('Event on page 1')
+    const user = userEvent.setup()
+    await user.type(screen.getByPlaceholderText('Name'), 'rock')
+    await user.click(screen.getByRole('button', { name: 'Search' }))
+    await screen.findByRole('alert')
+
+    await user.click(screen.getByRole('button', { name: 'Next' }))
+
+    expect(await screen.findByText('Event on page 2')).toBeInTheDocument()
+    expect(calls(fetchMock).at(-1)).toBe('GET /api/events/search?page=2')
+  })
+
+  it('keeps the Booked message when the reload after booking fails', async () => {
+    loginAs('user')
+    let reloads = 0
+    mockApi((path) => {
+      if (path.endsWith('/book')) return { status: 201, body: {} }
+      reloads += 1
+      return reloads === 1 ? { body: pageOf([event()]) } : { status: 500, body: { message: 'Something went wrong' } }
+    })
+    renderPage(<Events />, { path: '/events' })
+    await screen.findByText('Rock Night')
+
+    await userEvent.setup().click(within(rowOf('Rock Night')).getByRole('button', { name: 'Book' }))
+
+    expect(await screen.findByText('Booked Rock Night')).toBeInTheDocument()
+    await waitFor(() => expect(reloads).toBe(2))
+    expect(screen.getByText('Booked Rock Night')).toBeInTheDocument()
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 
   it('sends only the filled filters when searching, and clears them', async () => {
