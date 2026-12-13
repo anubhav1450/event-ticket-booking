@@ -53,7 +53,7 @@ export default function MyBookings() {
         </div>
       </section>
 
-      <main className="mx-auto max-w-4xl px-4 py-8">
+      <main className="mx-auto w-full max-w-4xl px-4 py-8">
 
       {message && <Message key={message.text} type={message.type}>{message.text}</Message>}
 

@@ -7,7 +7,7 @@ const perks = [
 // The Login and Register pages: a form card, with a colourful panel beside it on wide screens
 export default function AuthLayout({ title, subtitle, footer, children }) {
   return (
-    <main className="mx-auto grid min-h-screen w-full max-w-5xl items-center gap-10 px-4 py-10 lg:grid-cols-2">
+    <main className="mx-auto grid w-full max-w-5xl flex-1 items-center gap-10 px-4 py-10 lg:grid-cols-2">
       <aside className="relative hidden animate-fade-in overflow-hidden rounded-3xl bg-gradient-to-br from-indigo-700 via-violet-700 to-fuchsia-600 p-10 text-white shadow-xl shadow-indigo-200 motion-reduce:animate-none lg:block">
         <div aria-hidden="true" className="absolute -right-16 -top-16 h-56 w-56 rounded-full bg-white/10" />
         <div aria-hidden="true" className="absolute -bottom-20 -left-10 h-64 w-64 rounded-full bg-white/10" />

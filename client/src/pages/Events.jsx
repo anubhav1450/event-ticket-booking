@@ -112,7 +112,7 @@ export default function Events() {
         </div>
       </section>
 
-      <main className="mx-auto max-w-6xl px-4 py-8">
+      <main className="mx-auto w-full max-w-6xl px-4 py-8">
         {message && (
           <Message key={message.text} type={message.type}>
             {message.text}
