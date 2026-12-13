@@ -7,7 +7,7 @@ import helmet from 'helmet'
 import { errorHandler } from './middleware/errorHandler.js'
 import { authLimiter } from './middleware/rateLimit.js'
 
-// authMax: how many login/register requests one visitor may make in 15 minutes
+// authMax: how many failed logins, and how many registrations, one visitor may make in 15 minutes
 export function createApp({ authMax = Number(process.env.AUTH_RATE_LIMIT_MAX) || 10 } = {}) {
   const app = express()
 
@@ -23,7 +23,10 @@ export function createApp({ authMax = Number(process.env.AUTH_RATE_LIMIT_MAX) ||
   // No login needed: used to check the server is up (and to keep the free Render plan awake)
   app.get('/api/health', (req, res) => res.json({ status: 'ok' }))
 
-  app.use('/api/auth', authLimiter({ max: authMax }), authRoutes)
+  // Login and register each get their own counter, so one cannot use up the other's attempts
+  app.use('/api/auth/login', authLimiter({ max: authMax, onlyFailures: true }))
+  app.use('/api/auth/register', authLimiter({ max: authMax }))
+  app.use('/api/auth', authRoutes)
   app.use('/api/events', eventRoutes)
   app.use('/api/bookings', bookingRoutes)
 

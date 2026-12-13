@@ -1,6 +1,16 @@
-import { describe, it, expect } from 'vitest'
+import 'dotenv/config'
+import mongoose from 'mongoose'
+import { describe, it, expect, beforeAll, beforeEach, afterAll } from 'vitest'
 import request from 'supertest'
 import { createApp } from '../src/app.js'
+import { getTestUri } from './helpers/testDb.js'
+
+// Only the test about successful logins needs the database
+beforeAll(() => mongoose.connect(getTestUri(process.env.MONGO_URI)))
+beforeEach(async () => {
+  for (const c of Object.values(mongoose.connection.collections)) await c.deleteMany({})
+})
+afterAll(() => mongoose.disconnect())
 
 // Empty bodies are rejected by validation (400) before the database is used,
 // but they still count towards the limit, so these tests need no database.
@@ -21,14 +31,33 @@ describe('rate limit on login and register', () => {
     expect(res.headers['retry-after']).toBeDefined()
   })
 
-  it('limits register too, and shares the count with login', async () => {
+  it('limits register too, with its own count separate from login', async () => {
     const app = createApp({ authMax: 2 })
+    const register = () => request(app).post('/api/auth/register').send({})
 
     await login(app)
-    await request(app).post('/api/auth/register').send({})
-    const res = await request(app).post('/api/auth/register').send({})
+    await login(app)
+    expect((await login(app)).status).toBe(429)
 
-    expect(res.status).toBe(429)
+    expect((await register()).status).toBe(400) // login being blocked does not block register
+    expect((await register()).status).toBe(400)
+    expect((await register()).status).toBe(429)
+  })
+
+  it('does not count successful logins', async () => {
+    const app = createApp({ authMax: 2 })
+    const user = { name: 'Test User', email: 'ok@example.com', password: 'secret123' }
+    await request(app).post('/api/auth/register').send(user)
+
+    for (let i = 0; i < 4; i++) {
+      const res = await request(app).post('/api/auth/login').send({ email: user.email, password: user.password })
+      expect(res.status).toBe(200)
+    }
+    // wrong passwords still count
+    const wrong = () => request(app).post('/api/auth/login').send({ email: user.email, password: 'nope-nope' })
+    expect((await wrong()).status).toBe(401)
+    expect((await wrong()).status).toBe(401)
+    expect((await wrong()).status).toBe(429)
   })
 
   it('does not limit other routes', async () => {
