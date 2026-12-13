@@ -22,6 +22,25 @@ async function fillForm(user, container, values) {
 }
 
 describe('Admin page', () => {
+  it('shows the error with a Try again button when the first load fails, and loads on retry', async () => {
+    loginAs('admin')
+    let attempts = 0
+    mockApi(() => {
+      attempts += 1
+      return attempts === 1
+        ? { status: 500, body: { message: 'Something went wrong' } }
+        : { body: pageOf([event({ name: 'Rock Night' })]) }
+    })
+    renderPage(<Admin />, { path: '/admin' })
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Something went wrong')
+    expect(screen.queryByRole('status')).not.toBeInTheDocument() // no endless skeleton
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Try again' }))
+
+    expect(await screen.findByText(/Rock Night/)).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Try again' })).not.toBeInTheDocument()
+  })
+
   it('sends a user who is not an admin back to the events page', () => {
     loginAs('user')
     mockApi(() => ({ body: pageOf([]) }))

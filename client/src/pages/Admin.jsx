@@ -24,6 +24,7 @@ const formFields = [
 export default function Admin() {
   const [events, setEvents] = useState([])
   const [loaded, setLoaded] = useState(false) // false until the first answer arrives
+  const [loadFailed, setLoadFailed] = useState(false) // the last load did not work
   const [form, setForm] = useState(emptyEvent)
   const [editingId, setEditingId] = useState(null) // null means we are adding a new event
   const [extraSeats, setExtraSeats] = useState({})
@@ -31,12 +32,18 @@ export default function Admin() {
   const [paging, setPaging] = useState({ page: 1, totalPages: 1 })
 
   async function loadEvents(page = paging.page) {
-    const data = await api(`/api/events?page=${page}`)
-    // The last event of the last page was just deleted: show the page before it
-    if (data.events.length === 0 && data.page > 1) return loadEvents(data.totalPages)
-    setEvents(data.events)
-    setPaging({ page: data.page, totalPages: data.totalPages })
-    setLoaded(true)
+    setLoadFailed(false)
+    try {
+      const data = await api(`/api/events?page=${page}`)
+      // The last event of the last page was just deleted: show the page before it
+      if (data.events.length === 0 && data.page > 1) return loadEvents(data.totalPages)
+      setEvents(data.events)
+      setPaging({ page: data.page, totalPages: data.totalPages })
+      setLoaded(true)
+    } catch (err) {
+      setMessage({ type: 'error', text: err.message })
+      setLoadFailed(true)
+    }
   }
 
   useEffect(() => {
@@ -134,7 +141,11 @@ export default function Admin() {
 
       <h2 className="mb-3 text-xl font-semibold">Events</h2>
 
-      {!loaded && <ListSkeleton count={3} />}
+      {!loaded && !loadFailed && <ListSkeleton count={3} />}
+
+      {!loaded && loadFailed && (
+        <button type="button" className={btnSecondary} onClick={() => loadEvents()}>Try again</button>
+      )}
 
       {loaded && events.length === 0 && (
         <div className={`${card} animate-fade-in p-10 text-center motion-reduce:animate-none`}>
