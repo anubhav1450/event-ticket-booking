@@ -5,10 +5,13 @@ import Events from './pages/Events.jsx'
 import Admin from './pages/Admin.jsx'
 import MyBookings from './pages/MyBookings.jsx'
 import Navbar from './components/Navbar.jsx'
+import Footer from './components/Footer.jsx'
 export default function App() {
   return (
     <BrowserRouter>
+    <div className="flex min-h-screen flex-col">
     <Navbar />
+    <div className="flex-1">
       <Routes>
         <Route path="/" element={<Navigate to="/login" />} />
         <Route path="/login" element={<Login />} />
@@ -17,6 +20,9 @@ export default function App() {
         <Route path="/admin" element={<Admin />} />
         <Route path="/bookings" element={<MyBookings />} />
       </Routes>
+    </div>
+    <Footer />
+    </div>
     </BrowserRouter>
   )
 }

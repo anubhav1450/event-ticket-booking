@@ -63,7 +63,7 @@ CI (`.github/workflows/ci.yml`) runs on pushes to `main` and on pull requests: t
 
 ## Conventions
 
-- Conventional Commits (`feat`, `fix`, `test`, `refactor`, `docs`, `chore`, `ci`). v2 work is co-authored with Claude.
+- Conventional Commits (`feat`, `fix`, `test`, `refactor`, `docs`, `chore`, `ci`, `style`). v2 work is co-authored with Claude.
 - Every commit made with AI help ends with two empty lines and a trailer: `Co-authored-by: Claude <noreply@anthropic.com>`.
 - `prompts/` holds the raw AI chat history exactly as the tool exports it (or public share links). Never summarise, edit or convert it; only credentials, personal info and local file paths may be redacted. Include every session used.
 - Write the failing test first, then the code.

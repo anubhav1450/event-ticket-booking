@@ -31,6 +31,16 @@ export const input = `w-full ${inputBase}`
 
 export const label = 'mb-1 block text-sm font-medium text-slate-700'
 
+// Colours for event banners (written out in full so Tailwind can see them)
+export const bannerGradients = [
+  'from-indigo-600 via-violet-600 to-fuchsia-500',
+  'from-sky-600 via-indigo-600 to-violet-600',
+  'from-rose-500 via-pink-600 to-purple-600',
+  'from-amber-500 via-orange-500 to-rose-500',
+  'from-emerald-500 via-teal-600 to-sky-600',
+  'from-slate-700 via-indigo-700 to-sky-600',
+]
+
 export const card = 'rounded-xl border border-slate-200 bg-white shadow-sm'
 
 // Gentle lift when the pointer is over a card
