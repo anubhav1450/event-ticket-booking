@@ -24,6 +24,11 @@ export function mockApi(handler) {
 export const calls = (fetchMock) =>
   fetchMock.mock.calls.map(([url, options = {}]) => `${options.method || 'GET'} ${url.replace(/^https?:\/\/[^/]+/, '')}`)
 
+// A page of events in the shape the server sends
+export const pageOf = (events, overrides = {}) => ({
+  events, page: 1, limit: 10, total: events.length, totalPages: 1, ...overrides,
+})
+
 export const sentBody = (options) => JSON.parse(options.body)
 
 function ShowPath() {
