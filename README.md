@@ -85,7 +85,7 @@ GitHub Actions (`.github/workflows/ci.yml`) runs on every pull request and every
 
 ### Server (`cd server && npm test`)
 
-Last run: **7 test files, 45 tests, all passed.**
+Last run: **8 test files, 80 tests, all passed.**
 
 | File | What it checks | Tests |
 |---|---|---|
@@ -93,8 +93,9 @@ Last run: **7 test files, 45 tests, all passed.**
 | `admin.test.js` | admin accounts, role cannot be faked | 2 |
 | `cors.test.js` | frontend is allowed to call the API | 1 |
 | `security.test.js` | helmet headers are sent and CORS still works | 2 |
-| `event.test.js` | events: add, list, search, update, delete | 9 |
-| `booking.test.js` | book, cancel, my bookings, add seats, admin cannot book | 12 |
+| `event.test.js` | events: add, list, search, update, delete, and bad input is rejected | 24 |
+| `booking.test.js` | book, cancel, my bookings, add seats, admin cannot book, and bad input is rejected | 27 |
+| `rateLimit.test.js` | login and register are limited, one counter per visitor | 5 |
 | `testDb.test.js` | tests refuse to run on a database that is not `ticketing` | 4 |
 
 ### Frontend (`cd client && npm test`)
@@ -132,9 +133,11 @@ The screens were also checked by hand (see Screenshots). Register is not covered
 
 ## Rules the app follows
 
-- Register and login check their input with zod: name, email and password must be text, the email must look like an email, and the password needs at least 6 characters. Anything else sent (like a `role`) is dropped. Bad input gets a 400 with a clear message
+- Input is checked with zod before it reaches the code that uses it: register and login, creating and updating events, booking, and adding seats. Bad input gets a 400 with a clear message. Fields that are not part of the request (like a `role` at registration, or an `_id` on an event) are dropped. Numbers sent as text (like `"2"`) are rejected
+- The password needs at least 6 characters
 - Security headers are added with helmet. CORS still lets only the frontend address call the API
-- Not done yet: validation on the event, booking and add-seats routes, and rate limiting
+- Login and register are rate limited: 10 requests per 15 minutes for each visitor (change it with `AUTH_RATE_LIMIT_MAX`), then a 429 with a clear message. The server trusts one proxy (`trust proxy`), because Render puts a proxy in front of it. The counts are kept in memory, so they reset when the server restarts or wakes up
+- Not done yet: validating the search filters, and a limit for the other routes
 
 - Two events cannot have the same event code
 - Tickets must be a whole number, at least 1, and not more than the seats left
