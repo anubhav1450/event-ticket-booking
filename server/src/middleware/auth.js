@@ -19,3 +19,11 @@ export function requireAdmin(req, res, next) {
   }
   next()
 }
+
+// Use after requireAuth. Admins run events, they do not book tickets
+export function requireUser(req, res, next) {
+  if (req.user.role === 'admin') {
+    return res.status(403).json({ message: 'Admins cannot book tickets' })
+  }
+  next()
+}
