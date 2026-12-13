@@ -3,9 +3,10 @@ import mongoose from 'mongoose'
 import { describe, it, expect, beforeAll, beforeEach, afterAll } from 'vitest'
 import request from 'supertest'
 import app from '../src/app.js'
+import { getTestUri } from './helpers/testDb.js'
 
 // Tests use a separate database so real data stays safe
-const testUri = process.env.MONGO_URI.replace('/ticketing?', '/ticketing_test?')
+const testUri = getTestUri(process.env.MONGO_URI)
 
 beforeAll(() => mongoose.connect(testUri))
 beforeEach(async () => {

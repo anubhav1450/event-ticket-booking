@@ -4,8 +4,9 @@ import jwt from 'jsonwebtoken'
 import { describe, it, expect, beforeAll, beforeEach, afterAll } from 'vitest'
 import request from 'supertest'
 import app from '../src/app.js'
+import { getTestUri } from './helpers/testDb.js'
 
-const testUri = process.env.MONGO_URI.replace('/ticketing?', '/ticketing_test?')
+const testUri = getTestUri(process.env.MONGO_URI)
 
 beforeAll(async () => {
   await mongoose.connect(testUri)
