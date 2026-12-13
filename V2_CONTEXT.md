@@ -66,7 +66,7 @@ prompts/               empty (to be filled in v2)
 
 ## Known gaps in v1
 - (Fixed in v1) Test database URI now goes through `getTestUri()` in `server/tests/helpers/testDb.js`, which refuses any database that is not `ticketing`.
-- Frontend tests exist (43, added after the screens were built; Register not covered). Input is validated with zod (min password 6) on register, login, event create/update, book and add-seats; helmet is on; login and register are rate limited (in memory, `trust proxy` 1). Search filters are not validated and other routes have no limit.
+- Frontend tests exist (43, added after the screens were built; Register not covered). Input is validated with zod (min password 6) on register, login, event create/update, book and add-seats; helmet is on. Search filters are not validated.
 - No logging or caching. Done in v2: pagination, a health endpoint and indexes.
 - Basic UI only; no seat selection, payments, email, password reset or refresh tokens.
 - Free Render plan sleeps when idle.
@@ -74,7 +74,7 @@ prompts/               empty (to be filled in v2)
 ## Planned for v2 (suggested order)
 1. CI/CD with GitHub Actions: run tests on pushes to main and on pull requests (done: `.github/workflows/ci.yml`); deploy only when they pass (needs a required check on `main`, see branch protection).
 2. Frontend tests (Vitest + React Testing Library) (done: Login, Events, Navbar, MyBookings, Admin; added after the screens, not test-first).
-3. Validation (zod or similar), helmet, rate limiting. Done: helmet, zod validation, rate limiting on login and register (with `trust proxy` for Render). Left: search filter validation, a limit for other routes.
+3. Validation (zod or similar) and helmet. Done: helmet and zod validation. Left: search filter validation.
 4. Scalability: pagination, indexes, health check (done); logging, transactions or idempotency for bookings (left).
 5. Product features: better responsive UI (done: all pages restyled with Tailwind, mobile layouts, motion with reduced-motion support), admin dashboard, email confirmation, refresh tokens, password reset.
 
