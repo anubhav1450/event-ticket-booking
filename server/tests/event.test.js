@@ -101,3 +101,62 @@ describe('GET, PUT, DELETE /api/events', () => {
     expect(res.status).toBe(204)
   })
 })
+describe('input validation on create and update', () => {
+  const put = (id, body) => as('admin', 'put', `/api/events/${id}`).send(body)
+
+  it.each([
+    ['a negative price', { price: -1 }, /Price/],
+    ['a price that is not a number', { price: 'abc' }, /Price/],
+    ['seats that are not whole', { seats: 1.5 }, /Seats/],
+    ['negative seats', { seats: -5 }, /Seats/],
+    ['a date that is not a date', { date: 'not-a-date' }, /Date/],
+    ['a name that is not text', { name: { first: 'A' } }, /Name/],
+    ['an empty venue', { venue: '   ' }, /Venue/],
+  ])('create rejects %s', async (_label, change, message) => {
+    const res = await createEvent('admin', { ...event, ...change })
+
+    expect(res.status).toBe(400)
+    expect(res.body.message).toMatch(message)
+  })
+
+  it('create ignores fields that are not event details, like _id', async () => {
+    const chosenId = '507f1f77bcf86cd799439011'
+
+    const res = await createEvent('admin', { ...event, _id: chosenId })
+
+    expect(res.status).toBe(201)
+    expect(res.body._id).not.toBe(chosenId)
+  })
+
+  it('create still accepts a date-time without seconds, like the admin form sends', async () => {
+    const res = await createEvent('admin', { ...event, date: '2030-01-01T18:00' })
+
+    expect(res.status).toBe(201)
+  })
+
+  it.each([
+    ['seats that are not whole', { seats: 2.5 }],
+    ['a negative price', { price: -10 }],
+    ['a date that is not a date', { date: 'soon' }],
+    ['nothing to change', {}],
+    ['only Mongo operators', { $set: { price: 1 } }],
+  ])('update rejects %s and keeps the event as it was', async (_label, change) => {
+    const { body } = await createEvent('admin')
+
+    const res = await put(body._id, change)
+
+    expect(res.status).toBe(400)
+    const after = await as('admin', 'get', '/api/events')
+    expect(after.body[0].price).toBe(500)
+    expect(after.body[0].seats).toBe(100)
+  })
+
+  it('update changes only the fields that are sent', async () => {
+    const { body } = await createEvent('admin')
+
+    const res = await put(body._id, { price: 700 })
+
+    expect(res.status).toBe(200)
+    expect(res.body).toMatchObject({ price: 700, name: 'Rock Night', seats: 100 })
+  })
+})
