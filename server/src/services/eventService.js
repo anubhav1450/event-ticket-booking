@@ -44,10 +44,7 @@ export async function deleteEvent(id) {
 }
 
 export async function addSeats(id, seats) {
-  if (!Number.isInteger(seats) || seats < 1) {
-    throw new HttpError(400, 'Seats must be a whole number of at least 1')
-  }
-
+  // seats was already checked by the route (see validation/eventSchemas.js)
   const event = await Event.findByIdAndUpdate(id, { $inc: { seats } }, { returnDocument: 'after' })
   if (!event) throw new HttpError(404, 'Event not found')
   return event

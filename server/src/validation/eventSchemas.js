@@ -18,3 +18,13 @@ export const eventSchema = z.object({
 export const eventUpdateSchema = eventSchema
   .partial()
   .refine((details) => Object.keys(details).length > 0, 'Send at least one event detail to change')
+
+// One message for every wrong value, so the frontend shows something clear
+const wholeNumberOfAtLeast1 = (label) => {
+  const message = `${label} must be a whole number of at least 1`
+  return z.number({ error: message }).int(message).min(1, message)
+}
+
+export const bookSchema = z.object({ tickets: wholeNumberOfAtLeast1('Tickets') })
+
+export const addSeatsSchema = z.object({ seats: wholeNumberOfAtLeast1('Seats') })
