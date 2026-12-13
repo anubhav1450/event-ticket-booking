@@ -216,7 +216,83 @@ are not real. You can open the live v2 link above to see the real thing.
 
 ## My AI Usage
 
-(to be added)
+### AI Tools Used
+
+- Claude (Anthropic)
+
+### How I Used AI
+
+I used Claude in two different ways. In v1 it was a tutor and an ally. In v2 it
+was a co-author that worked on its own against a plan. I kept both versions
+live so the difference can be seen.
+
+**v1: tutor and ally**
+
+Most of the backend logic, including authentication, authorization, the events
+APIs and the booking and seat flows, was implemented by me manually. Claude did
+the initial setup of the backend and the frontend projects (folder structure,
+installing packages, first configuration). I occasionally used it during
+debugging, for small boilerplate sections and for minor improvements to the
+code.
+
+What was new for me was building with tests first. I knew unit testing from
+Jasmine, but I had never used TDD, and Vitest and Supertest were new tools. I
+first studied the material that Claude pointed me to, then I learned how to
+write a failing test, make it pass and clean up, and then I applied it myself.
+At some points while writing tests, I asked Claude to explain what I was doing
+wrong or why a test behaved the way it did. Claude also helped me with
+planning, deployment and decisions, for example why an admin should not be able
+to book tickets.
+
+On the frontend side, the overall layout and core logic were implemented by me.
+To save time because of the deadline, I used Claude for boilerplate code,
+styling help, a few JSX snippets and debugging, and then refined everything
+manually.
+
+**v2: AI-assisted and autonomous work, guided by a plan**
+
+v1 was a first version, and I wanted to see how far a proper plan and an AI
+co-author could take the same app. I started with grill-me sessions, where
+Claude questioned my ideas one by one. These sessions defined the scope of v2.
+
+With the scope fixed, Claude worked through it largely on its own in small
+steps: it wrote a failing test, wrote the code, ran the tests, committed,
+pushed and checked that CI passed. In about three hours it covered CI with
+GitHub Actions, input validation, rate limiting, paging, indexes, a health
+check, frontend tests and a redesigned look. Claude also helped with the
+deployment of both versions.
+
+When the work was done, I asked for an AI code review of the whole v2 branch.
+It reported ten findings, ranked by how serious they were. I chose which ones
+to fix and which to leave out, and the fixes were done as small commits with
+tests.
+
+I decided what to build and in what order, and I reviewed the results.
+
+### Reflection on AI Usage
+
+AI had a positive effect on my workflow, and it was different in each version.
+
+In v1 it worked as a learning aid. TDD, Vitest and Supertest were new to me, and
+instead of studying first and building later, I could learn while building,
+with someone to ask at the hard moments. It helped me move faster through
+setup-heavy work, which left more time for the core logic, debugging and
+understanding how the system behaves. It did not replace my problem solving: I
+thought through the solution first and used AI to check my approach and catch
+small mistakes. The backend logic stayed mine.
+
+In v2 it worked as a productivity tool. It let me build much more in a short
+time, but only because the scope was clear and every step was small and
+checked by tests and CI. The planning mattered more than the prompts.
+
+It also taught me not to trust output just because it looks right. The review
+of the finished v2 branch found real bugs in code that AI had written, and I
+fixed the ones I chose to. So I read what it gives me, test it, and make sure
+I can explain it.
+
+Overall, AI helped me keep up the pace without becoming something I depend on.
+I decide what to build, and I am comfortable explaining and defending the
+code in both versions.
 
 ## What I would do next
 
