@@ -1,12 +1,13 @@
 import * as eventService from '../services/eventService.js'
 import { bookTickets } from '../services/bookingService.js'
+import { parsePagination } from '../validation/pagination.js'
 
 export async function list(req, res) {
-  res.json(await eventService.listUpcomingEvents())
+  res.json(await eventService.listUpcomingEvents(parsePagination(req.query)))
 }
 
 export async function search(req, res) {
-  res.json(await eventService.searchEvents(req.query))
+  res.json(await eventService.searchEvents(req.query, parsePagination(req.query)))
 }
 
 export async function create(req, res) {

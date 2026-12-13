@@ -120,4 +120,33 @@ it('does not let an admin book tickets', async () => {
   expect(res.status).toBe(403)
   expect((await Event.findById(event.id)).seats).toBe(10)
 })
+
+it.each([undefined, null, '2', 0, -1, 1.5, [2], { n: 2 }])(
+  'booking with tickets=%j is rejected before touching the seats',
+  async (tickets) => {
+    const event = await makeEvent()
+
+    const res = await post(token, `/api/events/${event.id}/book`, tickets === undefined ? {} : { tickets })
+
+    expect(res.status).toBe(400)
+    expect(res.body.message).toBe('Tickets must be a whole number of at least 1')
+    expect((await Event.findById(event.id)).seats).toBe(10)
+  },
+)
+
+it.each([undefined, null, '5', 0, -3, 1.5])('add-seats with seats=%j is rejected', async (seats) => {
+  const event = await makeEvent()
+
+  const res = await post(admin, `/api/events/${event.id}/add-seats`, seats === undefined ? {} : { seats })
+
+  expect(res.status).toBe(400)
+  expect(res.body.message).toBe('Seats must be a whole number of at least 1')
+  expect((await Event.findById(event.id)).seats).toBe(10)
+})
+
+it('add-seats still answers 404 for an event that does not exist', async () => {
+  const res = await post(admin, `/api/events/${new mongoose.Types.ObjectId()}/add-seats`, { seats: 5 })
+
+  expect(res.status).toBe(404)
+})
 })

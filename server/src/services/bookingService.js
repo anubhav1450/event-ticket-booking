@@ -4,10 +4,7 @@ import { HttpError } from '../utils/httpError.js'
 import { upcoming } from './eventService.js'
 
 export async function bookTickets(userId, eventId, tickets) {
-  if (!Number.isInteger(tickets) || tickets < 1) {
-    throw new HttpError(400, 'Tickets must be a whole number of at least 1')
-  }
-
+  // tickets was already checked by the route (see validation/eventSchemas.js)
   // Check and reduce seats in one step, so two people cannot take the same seat
   const event = await Event.findOneAndUpdate(
     { _id: eventId, ...upcoming(), seats: { $gte: tickets } },
