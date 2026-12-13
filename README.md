@@ -85,13 +85,14 @@ GitHub Actions (`.github/workflows/ci.yml`) runs on every pull request and every
 
 ### Server (`cd server && npm test`)
 
-Last run: **6 test files, 35 tests, all passed.**
+Last run: **7 test files, 45 tests, all passed.**
 
 | File | What it checks | Tests |
 |---|---|---|
-| `auth.test.js` | register and login | 7 |
+| `auth.test.js` | register and login, and bad input is rejected | 15 |
 | `admin.test.js` | admin accounts, role cannot be faked | 2 |
 | `cors.test.js` | frontend is allowed to call the API | 1 |
+| `security.test.js` | helmet headers are sent and CORS still works | 2 |
 | `event.test.js` | events: add, list, search, update, delete | 9 |
 | `booking.test.js` | book, cancel, my bookings, add seats, admin cannot book | 12 |
 | `testDb.test.js` | tests refuse to run on a database that is not `ticketing` | 4 |
@@ -130,6 +131,10 @@ The screens were also checked by hand (see Screenshots). Register is not covered
 | POST | `/api/bookings/:id/cancel` | owner of the booking |
 
 ## Rules the app follows
+
+- Register and login check their input with zod: name, email and password must be text, the email must look like an email, and the password needs at least 6 characters. Anything else sent (like a `role`) is dropped. Bad input gets a 400 with a clear message
+- Security headers are added with helmet. CORS still lets only the frontend address call the API
+- Not done yet: validation on the event, booking and add-seats routes, and rate limiting
 
 - Two events cannot have the same event code
 - Tickets must be a whole number, at least 1, and not more than the seats left

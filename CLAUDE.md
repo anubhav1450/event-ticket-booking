@@ -45,6 +45,7 @@ CI (`.github/workflows/ci.yml`) runs on pushes to `main` and on pull requests: t
 - All `/api/events` routes require auth (`router.use(requireAuth)`); mutations add `requireAdmin`. The JWT carries `id` and `role`.
 - **Admins cannot book.** `requireUser` (in `middleware/auth.js`) returns 403 on `/api/events/:id/book` for admins, and the UI hides the Book button and the "My bookings" link for them.
 - **Atomicity:** booking is one `findOneAndUpdate` with `seats: { $gte: tickets }` and `$inc`; cancel is atomic on `status: 'confirmed'` and returns the seats. Keep that pattern rather than read-then-write.
+- **Validation:** `middleware/validate.js` runs a zod schema (in `server/src/validation/`) on `req.body` and throws `HttpError(400, first message)`. Only register and login use it so far; unknown fields are stripped, not rejected (the register test relies on a sent `role` being ignored). Passwords need at least 6 characters. `helmet` is on in `app.js` with `crossOriginResourcePolicy: cross-origin`, because the frontend is on another origin.
 - **Errors:** throw `HttpError` (`server/src/utils/httpError.js`) from services. `middleware/errorHandler.js` maps it to its status, duplicate key to 409, validation and cast errors to 400, everything else to 500.
 - **Frontend:** plain `useState`/`useEffect`, no state library. All requests go through `client/src/api.js` (`api()` attaches the token from `localStorage` and throws `Error(data.message)`). `getRole()` decodes the JWT client-side for UI gating only; the server enforces roles.
 
