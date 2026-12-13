@@ -99,7 +99,7 @@ GitHub Actions (`.github/workflows/ci.yml`) runs on every pull request and every
 
 ### Server (`cd server && npm test`)
 
-Last run: **10 test files, 114 tests, all passed.**
+Last run: **10 test files, 115 tests, all passed.**
 
 | File | What it checks | Tests |
 |---|---|---|
@@ -109,24 +109,24 @@ Last run: **10 test files, 114 tests, all passed.**
 | `security.test.js` | helmet headers are sent and CORS still works | 2 |
 | `event.test.js` | events: add, list, search, update, delete, bad input is rejected, and paging | 53 |
 | `booking.test.js` | book, cancel, my bookings, add seats, admin cannot book, and bad input is rejected | 27 |
-| `rateLimit.test.js` | login and register are limited, one counter per visitor | 5 |
+| `rateLimit.test.js` | login (failed attempts only) and register are limited, each with its own counter per visitor | 6 |
 | `health.test.js` | the health endpoint needs no login and is not rate limited | 2 |
 | `indexes.test.js` | the database indexes exist | 3 |
 | `testDb.test.js` | tests refuse to run on a database that is not `ticketing` | 4 |
 
 ### Frontend (`cd client && npm test`)
 
-Last run: **8 test files, 43 tests, all passed.** They use Vitest and React Testing Library with `fetch` mocked, so no backend or database is needed.
+Last run: **8 test files, 45 tests, all passed.** They use Vitest and React Testing Library with `fetch` mocked, so no backend or database is needed.
 
 | File | What it checks | Tests |
 |---|---|---|
 | `Login.test.jsx` | good login stores the token and moves on, bad login shows the error | 2 |
-| `Events.test.jsx` | events list, search filters and Clear, Book button (sold out, already started, hidden for admins), booking, paging | 15 |
+| `Events.test.jsx` | events list, search filters and Clear, Book button (sold out, already started, hidden for admins), booking, paging (uses the applied search) | 16 |
 | `Navbar.test.jsx` | menu links for users and admins, logout | 4 |
 | `Pagination.test.jsx` | Previous / Next buttons | 3 |
 | `Message.test.jsx` | error and success notices are announced the right way | 3 |
 | `MyBookings.test.jsx` | bookings list, when Cancel shows, cancelling | 6 |
-| `Admin.test.jsx` | add event, delete (with confirm), add seats, server errors, non-admins redirected, paging | 8 |
+| `Admin.test.jsx` | add event, delete (with confirm), add seats, server errors, non-admins redirected, paging, retry after a failed load | 9 |
 | `test/helpers.test.jsx` | the small test helpers | 2 |
 
 **These frontend tests were added after the screens were built. They were not written test-first** (the server was). To check that each one can really fail, I broke the matching behaviour on purpose once, saw the test fail, then put the code back.
@@ -155,7 +155,7 @@ The screens were also checked by hand (see Screenshots). Register is not covered
 - Input is checked with zod before it reaches the code that uses it: register and login, creating and updating events, booking, and adding seats. Bad input gets a 400 with a clear message. Fields that are not part of the request (like a `role` at registration, or an `_id` on an event) are dropped. Numbers sent as text (like `"2"`) are rejected
 - The password needs at least 6 characters
 - Security headers are added with helmet. CORS still lets only the frontend address call the API
-- Login and register are rate limited: 10 requests per 15 minutes for each visitor (change it with `AUTH_RATE_LIMIT_MAX`), then a 429 with a clear message. The server trusts one proxy (`trust proxy`), because Render puts a proxy in front of it. The counts are kept in memory, so they reset when the server restarts or wakes up
+- Failed logins and registrations are rate limited, each with its own count: 10 per 15 minutes for each visitor. Successful logins are not counted (change it with `AUTH_RATE_LIMIT_MAX`), then a 429 with a clear message. The server trusts one proxy (`trust proxy`), because Render puts a proxy in front of it. The counts are kept in memory, so they reset when the server restarts or wakes up
 - The event lists are paged: `page` (default 1) and `limit` (default 10, at most 50). The answer is `{ events, page, limit, total, totalPages }`. A page or limit that is not a whole number of at least 1 gets a 400. The events and admin pages have Previous / Next buttons
 - `GET /api/health` answers `{ "status": "ok" }` with no login, for checking that the server is up
 - Events are indexed by date, category, venue and name, and bookings by user (newest first). The search matches words anywhere in a name, venue or category, which an index cannot speed up, so the date index matters most
@@ -214,6 +214,13 @@ These screenshots were taken with **sample data** (a small mock API with made-up
   <img src="docs/screenshots/events-mobile.jpg" alt="Events page on a phone" width="220">
   <img src="docs/screenshots/my-bookings-mobile.jpg" alt="My bookings page on a phone" width="220">
 </p>
+
+## Known issues
+
+These are real problems I know about and have not fixed. Both came from v1 and were found while reviewing v2. v2 did not add them, and I chose not to change them now.
+
+- **Event times shift with the time zone.** The admin form sends a date and time without a time zone, and the server reads it as UTC (it runs on UTC on Render). An admin in India who types 19:00 stores 19:00 UTC, which visitors in India see as 00:30 the next day. The Edit form also shows the stored UTC time as if it were local. The "upcoming" and "already started" checks are off by the same amount.
+- **The "To" date filter leaves out the last day.** Choosing a "To" date such as 2030-01-01 means "up to midnight at the start of that day", so an event at 18:00 on that day is not listed.
 
 ## My AI Usage
 

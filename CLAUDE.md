@@ -57,13 +57,13 @@ CI (`.github/workflows/ci.yml`) runs on pushes to `main` and on pull requests: t
 - Server is ES modules (`"type": "module"`); use `import` and include the `.js` extension.
 - **Pagination:** `GET /api/events` and `/api/events/search` return `{ events, page, limit, total, totalPages }` (not a bare array). `validation/pagination.js` reads `page` (default 1) and `limit` (default 10, capped at 50; bad values are a 400); `eventService.findPage` sorts by `date, _id` so pages are stable. The client's Events and Admin pages use `components/Pagination.jsx`; tests use `pageOf()` from `src/test/helpers.jsx`.
 - **Health and indexes:** `GET /api/health` (no login, not rate limited) is registered in `app.js` before the auth routes. Indexes are declared in the models; `tests/indexes.test.js` uses `syncIndexes()` so leftovers from earlier runs cannot make it pass.
-- **Rate limit:** `app.js` exports `createApp({ authMax })` (the default export is `createApp()`). `/api/auth` allows `AUTH_RATE_LIMIT_MAX` (default 10) requests per 15 minutes per visitor, in memory. `app.set('trust proxy', 1)` is needed on Render, otherwise everyone shares the proxy's address. `server/vitest.config.js` sets the limit to 1000 so the other test files are not blocked; `rateLimit.test.js` builds its own app with a small limit.
+- **Rate limit:** `app.js` exports `createApp({ authMax })` (the default export is `createApp()`). `/api/auth/login` (failed attempts only) and `/api/auth/register` each allow `AUTH_RATE_LIMIT_MAX` (default 10) requests per 15 minutes per visitor, with separate counters, in memory. `app.set('trust proxy', 1)` is needed on Render, otherwise everyone shares the proxy's address. `server/vitest.config.js` sets the limit to 1000 so the other test files are not blocked; `rateLimit.test.js` builds its own app with a small limit.
 - Optional `CLIENT_URL` sets the single allowed CORS origin (default `http://localhost:5173`). A CORS test covers this.
 - `server/.env` exists locally and holds real secrets; never commit it (`.env.example` is the template).
 
 ## Conventions
 
-- Conventional Commits (`feat`, `fix`, `test`, `refactor`, `docs`, `chore`). v2 work is co-authored with Claude.
+- Conventional Commits (`feat`, `fix`, `test`, `refactor`, `docs`, `chore`, `ci`). v2 work is co-authored with Claude.
 - Every commit made with AI help ends with two empty lines and a trailer: `Co-authored-by: Claude <noreply@anthropic.com>`.
 - `prompts/` holds the raw AI chat history exactly as the tool exports it (or public share links). Never summarise, edit or convert it; only credentials, personal info and local file paths may be redacted. Include every session used.
 - Write the failing test first, then the code.
