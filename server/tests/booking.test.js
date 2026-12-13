@@ -111,4 +111,12 @@ it('lets an admin add seats', async () => {
 
   expect(res.body.seats).toBe(60)
 })
+
+it('does not let an admin book tickets', async () => {
+  const event = await makeEvent()
+  const res = await post(admin, `/api/events/${event.id}/book`, { tickets: 1 })
+
+  expect(res.status).toBe(403)
+  expect((await Event.findById(event.id)).seats).toBe(10)
+})
 })
