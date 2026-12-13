@@ -35,7 +35,7 @@ npx vitest run src/pages/Events.test.jsx   # one test file
 
 Shared helpers are in `client/src/test/helpers.jsx` (`loginAs(role)` stores a fake token, `mockApi(handler)` replaces `fetch`, `renderPage(ui, { path })` wraps a page in a router). The frontend tests were added after the screens, not test-first. Register is not covered.
 
-CI (`.github/workflows/ci.yml`) runs on pushes to `main` and on pull requests: the server tests against a `mongo:7` service container (`MONGO_URI=mongodb://localhost:27017/ticketing`, dummy `JWT_SECRET`, so no secrets and never Atlas), plus client tests, lint and build on Node 20.
+CI (`.github/workflows/ci.yml`) runs on pushes to `main` and on pull requests: the server tests against a `mongo:7` service container (`MONGO_URI=mongodb://localhost:27017/ticketing`, dummy `JWT_SECRET`, so no secrets and never Atlas), plus client tests, lint and build on Node 22 (both jobs; jsdom 31 needs 22.22.2 or newer and Vitest 5 needs 22.12 or newer, so Node 20 cannot run the tests).
 
 ## Architecture
 

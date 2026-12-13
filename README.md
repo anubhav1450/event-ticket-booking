@@ -26,7 +26,7 @@ Admins add and manage the events. It is built test-first (TDD).
 
 ## How to run it
 
-You need Node.js 20 or newer and a MongoDB database (a free MongoDB Atlas cluster is fine).
+You need Node.js 22.22 or newer and a MongoDB database (a free MongoDB Atlas cluster is fine).
 
 ### 1. Backend
 
