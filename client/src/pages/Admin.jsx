@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react'
 import { Navigate } from 'react-router-dom'
 import { api, getRole } from '../api.js'
+import EventBanner from '../components/EventBanner.jsx'
 import ListSkeleton from '../components/ListSkeleton.jsx'
 import Message from '../components/Message.jsx'
 import Pagination from '../components/Pagination.jsx'
+import SeatsBar from '../components/SeatsBar.jsx'
 import { btnDanger, btnPrimary, btnSecondary, card, cardHover, input, inputBase, label, listItemIn, stagger } from '../ui.js'
 
 const emptyEvent = { eventCode: '', name: '', venue: '', category: '', date: '', price: '', seats: '' }
@@ -114,16 +116,22 @@ export default function Admin() {
   if (getRole() !== 'admin') return <Navigate to="/events" />
 
   return (
-    <main className="mx-auto max-w-5xl px-4 py-8">
-      <h1 className="text-3xl font-bold">Admin</h1>
-      <p className="mt-1 mb-6 text-slate-600">Add, edit and remove events, and open more seats.</p>
+    <>
+      <section className="bg-gradient-to-br from-slate-800 via-indigo-800 to-violet-700">
+        <div className="mx-auto max-w-6xl px-4 py-8 sm:py-10">
+          <h1 className="animate-fade-in-up text-3xl font-extrabold tracking-tight text-white motion-reduce:animate-none sm:text-4xl">Admin</h1>
+          <p className="mt-1 text-indigo-100">Add, edit and remove events, and open more seats.</p>
+        </div>
+      </section>
+
+      <main className="mx-auto max-w-5xl px-4 py-8">
 
       {message && <Message key={message.text} type={message.type}>{message.text}</Message>}
 
       <form
         id="event-form"
         onSubmit={save}
-        className={`${card} mb-8 scroll-mt-20 p-4 transition duration-200 motion-reduce:transition-none ${editingId ? 'ring-2 ring-indigo-300' : ''}`}
+        className={`${card} mb-8 scroll-mt-20 p-5 shadow-md transition duration-200 motion-reduce:transition-none ${editingId ? 'ring-2 ring-indigo-300' : ''}`}
       >
         <h2 className="mb-4 text-lg font-semibold">{editingId ? 'Edit event' : 'Add a new event'}</h2>
         <div className="grid grid-cols-2 gap-x-3 gap-y-4 lg:grid-cols-4">
@@ -148,7 +156,13 @@ export default function Admin() {
       )}
 
       {loaded && events.length === 0 && (
-        <div className={`${card} animate-fade-in p-10 text-center motion-reduce:animate-none`}>
+        <div className={`${card} animate-fade-in p-12 text-center motion-reduce:animate-none`}>
+          <div aria-hidden="true" className="mx-auto mb-4 grid h-14 w-14 place-items-center rounded-full bg-indigo-50 text-indigo-600">
+            <svg viewBox="0 0 24 24" className="h-7 w-7" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+              <rect x="3" y="5" width="18" height="16" rx="2" />
+              <path d="M16 3v4M8 3v4M3 11h18M12 14v4M10 16h4" />
+            </svg>
+          </div>
           <p className="text-lg font-semibold text-slate-900">No events yet.</p>
           <p className="mt-1 text-sm text-slate-600">Use the form above to add the first one.</p>
         </div>
@@ -159,12 +173,15 @@ export default function Admin() {
           <li
             key={event._id}
             style={stagger(index)}
-            className={`${card} ${cardHover} ${listItemIn} flex flex-col gap-4 p-4 lg:flex-row lg:items-center lg:justify-between`}
+            className={`${card} ${cardHover} ${listItemIn} flex overflow-hidden`}
           >
-            <div className="min-w-0">
+            <EventBanner seed={event.category || event.eventCode} className="w-3 shrink-0 sm:w-16" />
+            <div className="flex min-w-0 flex-1 flex-col gap-4 p-4 lg:flex-row lg:items-center lg:justify-between">
+            <div className="min-w-0 lg:flex-1">
               <p className="text-lg font-semibold text-slate-900">{event.name} ({event.eventCode})</p>
               <p className="text-sm text-slate-600">{event.venue} · {event.category} · ₹{event.price}</p>
               <p className="text-sm text-slate-600">{new Date(event.date).toLocaleString()} · {event.seats} seats</p>
+              <div className="mt-2 max-w-xs"><SeatsBar seats={event.seats} /></div>
             </div>
             <div className="flex flex-wrap items-center gap-2">
               <input
@@ -178,11 +195,13 @@ export default function Admin() {
               <button onClick={() => edit(event)} className={btnSecondary}>Edit</button>
               <button onClick={() => remove(event._id)} className={btnDanger}>Delete</button>
             </div>
+            </div>
           </li>
         ))}
       </ul>
 
       <Pagination page={paging.page} totalPages={paging.totalPages} onChange={loadEvents} />
-    </main>
+      </main>
+    </>
   )
 }
