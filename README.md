@@ -12,9 +12,30 @@ This project has two versions, deployed separately so you can compare them.
 | **v1** (this branch) | https://event-ticket-booking-vert-six.vercel.app | https://ticket-booking-api-s5ht.onrender.com | `main`, git tag `v1` |
 | **v2** | https://event-ticket-booking-git-v2-anubhav1450.vercel.app | https://ticket-booking-api-v2.onrender.com | the `v2` branch ([pull request #1](https://github.com/anubhav1450/event-ticket-booking/pull/1)) |
 
-- v2 adds input validation, paging, a rate limit on login, a health check, database indexes, GitHub Actions CI, frontend tests and a redesigned look.
 - Both versions use the same MongoDB Atlas database, so the same accounts work on both.
 - The backends run on Render's free plan, so the first request after a pause can take 30 to 50 seconds.
+
+### What is different in v2, and why
+
+v1 is the first version: the full app, with the backend built test-first. It
+works, but it was missing things a real project needs, and my own list at the
+end of this README said so. v2 is the same app with those things added. I kept
+both live so you can compare them.
+
+| | v1 (`main`) | v2 (`v2` branch) |
+|---|---|---|
+| Look | Plain, simple pages | Redesigned: event cards with a seats bar, hero with search, ticket-style bookings, works on phones |
+| Events list | Returns all events at once | Paged, with Previous and Next buttons |
+| Input checks | Basic checks in the code | Every write route is checked with zod and bad input gets a clear 400 |
+| Security | CORS and login | Also helmet headers and a rate limit on failed logins and registrations |
+| Admins | Cannot book tickets | Same |
+| Database | No extra indexes | Indexes on events and bookings |
+| Server health | None | `GET /api/health` |
+| Tests | 35 server tests, frontend checked by hand | 116 server tests and 45 frontend tests |
+| CI | None | GitHub Actions runs the tests, lint and build on every pull request |
+
+The app does the same job in both versions. v2 does not change what a user can
+do, it makes the app safer, easier to use and easier to keep working.
 
 ## What it can do
 
@@ -84,7 +105,7 @@ cd server
 npm test
 ```
 
-## Test report
+## Test report (v1)
 
 Last run: **6 test files, 35 tests, all passed.**
 
@@ -141,6 +162,8 @@ client/src/
 
 ## Screenshots
 
+### v1 (this branch)
+
 **Login**
 
 ![Login page](docs/screenshots/login.jpg)
@@ -156,6 +179,40 @@ client/src/
 **Admin (add, edit, delete events and add seats)**
 
 ![Admin page](docs/screenshots/admin.jpg)
+
+### v2
+
+These screenshots were taken with sample data (a small mock API with made-up
+events and bookings, not the real database), so the events, names and prices
+are not real. You can open the live v2 link above to see the real thing.
+
+**Login**
+
+![v2 login page](docs/screenshots/v2/login.jpg)
+
+**Events (search and book)**
+
+![v2 events page](docs/screenshots/v2/events.jpg)
+
+**Events, further down: low seats in orange, a sold-out event with its Book button turned off, and the page buttons**
+
+![v2 events page with a sold-out event and paging](docs/screenshots/v2/events-sold-out.jpg)
+
+**My bookings (with cancel)**
+
+![v2 my bookings page](docs/screenshots/v2/my-bookings.jpg)
+
+**Admin (add, edit, delete events and add seats)**
+
+![v2 admin page](docs/screenshots/v2/admin.jpg)
+
+**On a phone (375 px wide): login, events and my bookings**
+
+<p>
+  <img src="docs/screenshots/v2/login-mobile.jpg" alt="v2 login page on a phone" width="220">
+  <img src="docs/screenshots/v2/events-mobile.jpg" alt="v2 events page on a phone" width="220">
+  <img src="docs/screenshots/v2/my-bookings-mobile.jpg" alt="v2 my bookings page on a phone" width="220">
+</p>
 
 ## My AI Usage
 
