@@ -21,10 +21,13 @@ export const btnDanger =
   `${button} border border-red-300 bg-white text-red-700 hover:border-red-400 hover:bg-red-50 ` +
   `disabled:border-slate-200 disabled:bg-slate-100 disabled:text-slate-500`
 
-export const input =
-  'min-h-10 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-900 ' +
+// Without a width, so a field can be narrow (like the ticket count)
+export const inputBase =
+  'min-h-10 rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-900 ' +
   'placeholder:text-slate-500 transition duration-200 focus:border-indigo-500 focus:outline-none ' +
   'focus:ring-2 focus:ring-indigo-200 motion-reduce:transition-none'
+
+export const input = `w-full ${inputBase}`
 
 export const label = 'mb-1 block text-sm font-medium text-slate-700'
 
