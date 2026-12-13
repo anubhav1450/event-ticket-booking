@@ -27,11 +27,11 @@ both live so you can compare them.
 | Look | Plain, simple pages | Redesigned: event cards with a seats bar, hero with search, ticket-style bookings, works on phones |
 | Events list | Returns all events at once | Paged, with Previous and Next buttons |
 | Input checks | Basic checks in the code | Every write route is checked with zod and bad input gets a clear 400 |
-| Security | CORS and login | Also helmet headers and a rate limit on failed logins and registrations |
+| Security | CORS and login | Also helmet headers |
 | Admins | Cannot book tickets | Same |
 | Database | No extra indexes | Indexes on events and bookings |
 | Server health | None | `GET /api/health` |
-| Tests | 35 server tests, frontend checked by hand | 116 server tests and 45 frontend tests |
+| Tests | 35 server tests, frontend checked by hand | 108 server tests and 49 frontend tests |
 | CI | None | GitHub Actions runs the tests, lint and build on every pull request |
 
 The app does the same job in both versions. v2 does not change what a user can
@@ -258,7 +258,7 @@ Claude questioned my ideas one by one. These sessions defined the scope of v2.
 With the scope fixed, Claude worked through it largely on its own in small
 steps: it wrote a failing test, wrote the code, ran the tests, committed,
 pushed and checked that CI passed. In about three hours it covered CI with
-GitHub Actions, input validation, rate limiting, paging, indexes, a health
+GitHub Actions, input validation, paging, indexes, a health
 check, frontend tests and a redesigned look. Claude also helped with the
 deployment of both versions.
 
