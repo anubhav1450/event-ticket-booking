@@ -24,14 +24,17 @@ const filterFields = [
 export default function Events() {
   const [events, setEvents] = useState([])
   const [loaded, setLoaded] = useState(false) // false until the first answer arrives
-  const [filters, setFilters] = useState(emptyFilters)
+  const [filters, setFilters] = useState(emptyFilters) // what is typed in the boxes
+  const [applied, setApplied] = useState(emptyFilters) // the search the list on screen is showing
   const [tickets, setTickets] = useState({}) // tickets chosen for each event
   const [message, setMessage] = useState(null) // { type: 'error' | 'success', text }
   const [paging, setPaging] = useState({ page: 1, totalPages: 1 })
   const isAdmin = getRole() === 'admin' // admins manage events, they do not book
 
   // Asks the backend for one page of events, using only the filters that are filled in
+  // Paging and reloads use the applied search, so typing in the boxes without pressing Search changes nothing
   async function loadEvents(currentFilters = filters, page = 1) {
+    setApplied(currentFilters)
     const filled = Object.entries(currentFilters).filter(([, value]) => value)
     const query = new URLSearchParams([...filled, ['page', page]]).toString()
     try {
@@ -56,7 +59,7 @@ export default function Events() {
         body: { tickets: Number(tickets[event._id] || 1) },
       })
       setMessage({ type: 'success', text: `Booked ${event.name}` })
-      loadEvents(filters, paging.page) // stay on the same page
+      loadEvents(applied, paging.page) // stay on the same page and search
     } catch (err) {
       setMessage({ type: 'error', text: err.message })
     }
@@ -159,7 +162,7 @@ export default function Events() {
         })}
       </ul>
 
-      <Pagination page={paging.page} totalPages={paging.totalPages} onChange={(page) => loadEvents(filters, page)} />
+      <Pagination page={paging.page} totalPages={paging.totalPages} onChange={(page) => loadEvents(applied, page)} />
     </main>
   )
 }

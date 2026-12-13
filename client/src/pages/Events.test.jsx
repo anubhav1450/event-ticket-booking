@@ -148,11 +148,31 @@ describe('Events page', () => {
       await screen.findByText('Event on page 1')
       const user = userEvent.setup()
       await user.type(screen.getByPlaceholderText('Name'), 'rock')
+      await user.click(screen.getByRole('button', { name: 'Search' }))
+      await screen.findByText('Event on page 1')
 
       await user.click(screen.getByRole('button', { name: 'Next' }))
 
       expect(await screen.findByText('Event on page 2')).toBeInTheDocument()
       expect(screen.getByText('Page 2 of 3')).toBeInTheDocument()
+      expect(lastCall(fetchMock)).toBe('GET /api/events/search?name=rock&page=2')
+    })
+
+    it('Next uses the search that was applied, not what is typed in the boxes now', async () => {
+      loginAs('user')
+      const fetchMock = mockApi(threePages)
+      renderPage(<Events />, { path: '/events' })
+      await screen.findByText('Event on page 1')
+      const user = userEvent.setup()
+      await user.type(screen.getByPlaceholderText('Name'), 'rock')
+      await user.click(screen.getByRole('button', { name: 'Search' }))
+      await screen.findByText('Event on page 1')
+      await user.clear(screen.getByPlaceholderText('Name'))
+      await user.type(screen.getByPlaceholderText('Venue'), 'jazz')
+
+      await user.click(screen.getByRole('button', { name: 'Next' }))
+
+      expect(await screen.findByText('Event on page 2')).toBeInTheDocument()
       expect(lastCall(fetchMock)).toBe('GET /api/events/search?name=rock&page=2')
     })
 
