@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Navigate } from 'react-router-dom'
 import { api, getRole, getToken } from '../api.js'
+import Pagination from '../components/Pagination.jsx'
 
 const emptyFilters = { name: '', venue: '', category: '', from: '', to: '', minPrice: '', maxPrice: '' }
 
@@ -9,14 +10,17 @@ export default function Events() {
   const [filters, setFilters] = useState(emptyFilters)
   const [tickets, setTickets] = useState({}) // tickets chosen for each event
   const [message, setMessage] = useState('')
+  const [paging, setPaging] = useState({ page: 1, totalPages: 1 })
   const isAdmin = getRole() === 'admin' // admins manage events, they do not book
 
-  // Asks the backend for events, using only the filters that are filled in
-  async function loadEvents(currentFilters = filters) {
+  // Asks the backend for one page of events, using only the filters that are filled in
+  async function loadEvents(currentFilters = filters, page = 1) {
     const filled = Object.entries(currentFilters).filter(([, value]) => value)
-    const query = new URLSearchParams(filled).toString()
+    const query = new URLSearchParams([...filled, ['page', page]]).toString()
     try {
-      setEvents(await api(`/api/events/search?${query}`))
+      const data = await api(`/api/events/search?${query}`)
+      setEvents(data.events)
+      setPaging({ page: data.page, totalPages: data.totalPages })
     } catch (err) {
       setMessage(err.message)
     }
@@ -34,7 +38,7 @@ export default function Events() {
         body: { tickets: Number(tickets[event._id] || 1) },
       })
       setMessage(`Booked ${event.name}`)
-      loadEvents()
+      loadEvents(filters, paging.page) // stay on the same page
     } catch (err) {
       setMessage(err.message)
     }
@@ -111,6 +115,8 @@ export default function Events() {
           )
         })}
       </ul>
+
+      <Pagination page={paging.page} totalPages={paging.totalPages} onChange={(page) => loadEvents(filters, page)} />
     </main>
   )
 }

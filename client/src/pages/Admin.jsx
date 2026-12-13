@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Navigate } from 'react-router-dom'
 import { api, getRole } from '../api.js'
+import Pagination from '../components/Pagination.jsx'
 
 const emptyEvent = { eventCode: '', name: '', venue: '', category: '', date: '', price: '', seats: '' }
 
@@ -10,9 +11,14 @@ export default function Admin() {
   const [editingId, setEditingId] = useState(null) // null means we are adding a new event
   const [extraSeats, setExtraSeats] = useState({})
   const [message, setMessage] = useState('')
+  const [paging, setPaging] = useState({ page: 1, totalPages: 1 })
 
-  async function loadEvents() {
-    setEvents(await api('/api/events'))
+  async function loadEvents(page = paging.page) {
+    const data = await api(`/api/events?page=${page}`)
+    // The last event of the last page was just deleted: show the page before it
+    if (data.events.length === 0 && data.page > 1) return loadEvents(data.totalPages)
+    setEvents(data.events)
+    setPaging({ page: data.page, totalPages: data.totalPages })
   }
 
   useEffect(() => {
@@ -118,6 +124,8 @@ export default function Admin() {
           </li>
         ))}
       </ul>
+
+      <Pagination page={paging.page} totalPages={paging.totalPages} onChange={loadEvents} />
     </main>
   )
 }
