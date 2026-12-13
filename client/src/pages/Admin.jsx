@@ -1,16 +1,33 @@
 import { useEffect, useState } from 'react'
 import { Navigate } from 'react-router-dom'
 import { api, getRole } from '../api.js'
+import ListSkeleton from '../components/ListSkeleton.jsx'
+import Message from '../components/Message.jsx'
 import Pagination from '../components/Pagination.jsx'
+import { btnDanger, btnPrimary, btnSecondary, card, cardHover, input, inputBase, label, listItemIn, stagger } from '../ui.js'
 
 const emptyEvent = { eventCode: '', name: '', venue: '', category: '', date: '', price: '', seats: '' }
 
+// The form boxes: [field, label, extra input props, extra classes for the grid cell]
+// On a phone the long text boxes use the full width and the short ones sit in pairs.
+const wide = 'col-span-2 sm:col-span-1'
+const formFields = [
+  ['eventCode', 'Event code', { placeholder: 'Event code' }, ''],
+  ['category', 'Category', { placeholder: 'Category' }, ''],
+  ['name', 'Name', { placeholder: 'Name' }, wide],
+  ['venue', 'Venue', { placeholder: 'Venue' }, wide],
+  ['date', 'Date and time', { type: 'datetime-local' }, wide],
+  ['price', 'Price (₹)', { type: 'number', placeholder: 'Price' }, ''],
+  ['seats', 'Seats', { type: 'number', placeholder: 'Seats' }, ''],
+]
+
 export default function Admin() {
   const [events, setEvents] = useState([])
+  const [loaded, setLoaded] = useState(false) // false until the first answer arrives
   const [form, setForm] = useState(emptyEvent)
   const [editingId, setEditingId] = useState(null) // null means we are adding a new event
   const [extraSeats, setExtraSeats] = useState({})
-  const [message, setMessage] = useState('')
+  const [message, setMessage] = useState(null) // { type: 'error' | 'success', text }
   const [paging, setPaging] = useState({ page: 1, totalPages: 1 })
 
   async function loadEvents(page = paging.page) {
@@ -19,6 +36,7 @@ export default function Admin() {
     if (data.events.length === 0 && data.page > 1) return loadEvents(data.totalPages)
     setEvents(data.events)
     setPaging({ page: data.page, totalPages: data.totalPages })
+    setLoaded(true)
   }
 
   useEffect(() => {
@@ -33,16 +51,16 @@ export default function Admin() {
     try {
       if (editingId) {
         await api(`/api/events/${editingId}`, { method: 'PUT', body })
-        setMessage('Event updated')
+        setMessage({ type: 'success', text: 'Event updated' })
       } else {
         await api('/api/events', { method: 'POST', body })
-        setMessage('Event added')
+        setMessage({ type: 'success', text: 'Event added' })
       }
       setForm(emptyEvent)
       setEditingId(null)
       loadEvents()
     } catch (err) {
-      setMessage(err.message)
+      setMessage({ type: 'error', text: err.message })
     }
   }
 
@@ -58,16 +76,18 @@ export default function Admin() {
       price: event.price,
       seats: event.seats,
     })
+    // The form is at the top of the page: bring it into view
+    document.getElementById('event-form')?.scrollIntoView?.({ behavior: 'smooth', block: 'start' })
   }
 
   async function remove(id) {
     if (!window.confirm('Delete this event?')) return
     try {
       await api(`/api/events/${id}`, { method: 'DELETE' })
-      setMessage('Event deleted')
+      setMessage({ type: 'success', text: 'Event deleted' })
       loadEvents()
     } catch (err) {
-      setMessage(err.message)
+      setMessage({ type: 'error', text: err.message })
     }
   }
 
@@ -77,49 +97,75 @@ export default function Admin() {
         method: 'POST',
         body: { seats: Number(extraSeats[id]) },
       })
-      setMessage('Seats added')
+      setMessage({ type: 'success', text: 'Seats added' })
       loadEvents()
     } catch (err) {
-      setMessage(err.message)
+      setMessage({ type: 'error', text: err.message })
     }
   }
 
   if (getRole() !== 'admin') return <Navigate to="/events" />
 
   return (
-    <main className="mx-auto max-w-4xl p-4">
-      <h1 className="mb-4 text-2xl font-bold">Admin</h1>
-      {message && <p className="mb-3 text-blue-700">{message}</p>}
+    <main className="mx-auto max-w-5xl px-4 py-8">
+      <h1 className="text-3xl font-bold">Admin</h1>
+      <p className="mt-1 mb-6 text-slate-600">Add, edit and remove events, and open more seats.</p>
 
-      <form onSubmit={save} className="mb-6 grid grid-cols-2 gap-2 md:grid-cols-4">
-        <input className="border p-2" placeholder="Event code" value={form.eventCode} onChange={change('eventCode')} />
-        <input className="border p-2" placeholder="Name" value={form.name} onChange={change('name')} />
-        <input className="border p-2" placeholder="Venue" value={form.venue} onChange={change('venue')} />
-        <input className="border p-2" placeholder="Category" value={form.category} onChange={change('category')} />
-        <input className="border p-2" type="datetime-local" value={form.date} onChange={change('date')} />
-        <input className="border p-2" type="number" placeholder="Price" value={form.price} onChange={change('price')} />
-        <input className="border p-2" type="number" placeholder="Seats" value={form.seats} onChange={change('seats')} />
-        <button className="bg-slate-900 p-2 text-white">{editingId ? 'Update event' : 'Add event'}</button>
+      {message && <Message key={message.text} type={message.type}>{message.text}</Message>}
+
+      <form
+        id="event-form"
+        onSubmit={save}
+        className={`${card} mb-8 scroll-mt-20 p-4 transition duration-200 motion-reduce:transition-none ${editingId ? 'ring-2 ring-indigo-300' : ''}`}
+      >
+        <h2 className="mb-4 text-lg font-semibold">{editingId ? 'Edit event' : 'Add a new event'}</h2>
+        <div className="grid grid-cols-2 gap-x-3 gap-y-4 lg:grid-cols-4">
+          {formFields.map(([field, text, props, span]) => (
+            <div key={field} className={span}>
+              <label htmlFor={`event-${field}`} className={label}>{text}</label>
+              <input id={`event-${field}`} className={input} value={form[field]} onChange={change(field)} {...props} />
+            </div>
+          ))}
+          <div className="col-span-2 flex items-end sm:col-span-1">
+            <button className={`${btnPrimary} w-full`}>{editingId ? 'Update event' : 'Add event'}</button>
+          </div>
+        </div>
       </form>
 
-      <ul className="flex flex-col gap-3">
-        {events.map((event) => (
-          <li key={event._id} className="flex items-center justify-between border p-3">
-            <div>
-              <p className="font-bold">{event.name} ({event.eventCode})</p>
-              <p>{event.venue} · {event.category} · ₹{event.price}</p>
-              <p>{new Date(event.date).toLocaleString()} · {event.seats} seats</p>
+      <h2 className="mb-3 text-xl font-semibold">Events</h2>
+
+      {!loaded && <ListSkeleton count={3} />}
+
+      {loaded && events.length === 0 && (
+        <div className={`${card} animate-fade-in p-10 text-center motion-reduce:animate-none`}>
+          <p className="text-lg font-semibold text-slate-900">No events yet.</p>
+          <p className="mt-1 text-sm text-slate-600">Use the form above to add the first one.</p>
+        </div>
+      )}
+
+      <ul className="flex flex-col gap-4">
+        {events.map((event, index) => (
+          <li
+            key={event._id}
+            style={stagger(index)}
+            className={`${card} ${cardHover} ${listItemIn} flex flex-col gap-4 p-4 lg:flex-row lg:items-center lg:justify-between`}
+          >
+            <div className="min-w-0">
+              <p className="text-lg font-semibold text-slate-900">{event.name} ({event.eventCode})</p>
+              <p className="text-sm text-slate-600">{event.venue} · {event.category} · ₹{event.price}</p>
+              <p className="text-sm text-slate-600">{new Date(event.date).toLocaleString()} · {event.seats} seats</p>
             </div>
-            <div className="flex gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <input
-                className="w-16 border p-2"
+                className={`${inputBase} w-20`}
                 type="number"
                 placeholder="+"
+                aria-label={`Seats to add to ${event.name}`}
                 onChange={(e) => setExtraSeats({ ...extraSeats, [event._id]: e.target.value })}
               />
-              <button onClick={() => addSeats(event._id)} className="border px-2">Add seats</button>
-              <button onClick={() => edit(event)} className="border px-2">Edit</button>
-              <button onClick={() => remove(event._id)} className="border px-2 text-red-600">Delete</button>
+              <button onClick={() => addSeats(event._id)} className={btnSecondary}>Add seats</button>
+              <button onClick={() => edit(event)} className={btnSecondary}>Edit</button>
+              <button onClick={() => remove(event._id)} className={btnDanger}>Delete</button>
             </div>
           </li>
         ))}
