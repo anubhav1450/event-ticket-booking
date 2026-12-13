@@ -115,16 +115,16 @@ Last run: **9 test files, 108 tests, all passed.**
 
 ### Frontend (`cd client && npm test`)
 
-Last run: **8 test files, 45 tests, all passed.** They use Vitest and React Testing Library with `fetch` mocked, so no backend or database is needed.
+Last run: **8 test files, 49 tests, all passed.** They use Vitest and React Testing Library with `fetch` mocked, so no backend or database is needed.
 
 | File | What it checks | Tests |
 |---|---|---|
 | `Login.test.jsx` | good login stores the token and moves on, bad login shows the error | 2 |
-| `Events.test.jsx` | events list, search filters and Clear, Book button (sold out, already started, hidden for admins), booking, paging (uses the applied search) | 16 |
+| `Events.test.jsx` | events list, search filters and Clear, Book button (sold out, already started, hidden for admins), booking, paging (uses the applied search), retry after a failed load | 19 |
 | `Navbar.test.jsx` | menu links for users and admins, logout | 4 |
 | `Pagination.test.jsx` | Previous / Next buttons | 3 |
 | `Message.test.jsx` | error and success notices are announced the right way | 3 |
-| `MyBookings.test.jsx` | bookings list, when Cancel shows, cancelling | 6 |
+| `MyBookings.test.jsx` | bookings list, when Cancel shows, cancelling, retry after a failed load | 7 |
 | `Admin.test.jsx` | add event, delete (with confirm), add seats, server errors, non-admins redirected, paging, retry after a failed load | 9 |
 | `test/helpers.test.jsx` | the small test helpers | 2 |
 
