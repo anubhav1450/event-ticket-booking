@@ -15,7 +15,7 @@ export default function Navbar() {
   return (
     <nav className="flex gap-4 bg-slate-900 p-3 text-white">
       <Link to="/events">Events</Link>
-      <Link to="/bookings">My bookings</Link>
+      {getRole() !== 'admin' && <Link to="/bookings">My bookings</Link>}
       {getRole() === 'admin' && <Link to="/admin">Admin</Link>}
       <button onClick={logout} className="ml-auto">Logout</button>
     </nav>

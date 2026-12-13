@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Navigate } from 'react-router-dom'
-import { api, getToken } from '../api.js'
+import { api, getRole, getToken } from '../api.js'
 
 const emptyFilters = { name: '', venue: '', category: '', from: '', to: '', minPrice: '', maxPrice: '' }
 
@@ -9,6 +9,7 @@ export default function Events() {
   const [filters, setFilters] = useState(emptyFilters)
   const [tickets, setTickets] = useState({}) // tickets chosen for each event
   const [message, setMessage] = useState('')
+  const isAdmin = getRole() === 'admin' // admins manage events, they do not book
 
   // Asks the backend for events, using only the filters that are filled in
   async function loadEvents(currentFilters = filters) {
@@ -88,22 +89,24 @@ export default function Events() {
                 <p>{new Date(event.date).toLocaleString()}</p>
                 <p>₹{event.price} · {soldOut ? 'Sold out' : `${event.seats} seats left`}</p>
               </div>
-              <div className="flex gap-2">
-                <input
-                  className="w-16 border p-2"
-                  type="number"
-                  min="1"
-                  defaultValue="1"
-                  onChange={(e) => setTickets({ ...tickets, [event._id]: e.target.value })}
-                />
-                <button
-                  disabled={soldOut || started}
-                  onClick={() => book(event)}
-                  className="bg-slate-900 px-3 text-white disabled:bg-slate-300"
-                >
-                  Book
-                </button>
-              </div>
+              {!isAdmin && (
+                <div className="flex gap-2">
+                  <input
+                    className="w-16 border p-2"
+                    type="number"
+                    min="1"
+                    defaultValue="1"
+                    onChange={(e) => setTickets({ ...tickets, [event._id]: e.target.value })}
+                  />
+                  <button
+                    disabled={soldOut || started}
+                    onClick={() => book(event)}
+                    className="bg-slate-900 px-3 text-white disabled:bg-slate-300"
+                  >
+                    Book
+                  </button>
+                </div>
+              )}
             </li>
           )
         })}
