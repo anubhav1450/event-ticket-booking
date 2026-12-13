@@ -22,8 +22,8 @@ export default function Navbar() {
   }
 
   return (
-    <nav aria-label="Main" className="sticky top-0 z-20 border-b border-slate-200 bg-white/80 backdrop-blur">
-      <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-2 px-4 py-2">
+    <nav aria-label="Main" className="sticky top-0 z-20 border-b border-slate-200 bg-white/85 shadow-sm backdrop-blur">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-2 px-4 py-2">
         <Link
           to="/events"
           className="mr-2 flex items-center gap-2 rounded-md py-1 font-bold text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
@@ -43,8 +43,14 @@ export default function Navbar() {
           {getRole() === 'admin' && <NavLink to="/admin" className={menuLink}>Admin</NavLink>}
         </div>
 
-        <button onClick={logout} className={`${btnSecondary} ml-auto`}>Logout</button>
+        <button onClick={logout} className={`${btnSecondary} ml-auto`}>
+          <svg aria-hidden="true" viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" />
+          </svg>
+          Logout
+        </button>
       </div>
+      <div aria-hidden="true" className="h-0.5 bg-gradient-to-r from-indigo-500 via-violet-500 to-fuchsia-500" />
     </nav>
   )
 }
