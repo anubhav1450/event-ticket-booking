@@ -33,6 +33,23 @@ describe('Events page', () => {
     expect(await screen.findByText('No upcoming events found.')).toBeInTheDocument()
   })
 
+  it('shows only the error and a Try again button when the first load fails, and loads on retry', async () => {
+    loginAs('user')
+    let attempts = 0
+    mockApi(() => {
+      attempts += 1
+      return attempts === 1 ? { status: 500, body: { message: 'Something went wrong' } } : { body: pageOf([event()]) }
+    })
+    renderPage(<Events />, { path: '/events' })
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Something went wrong')
+    expect(screen.queryByText('No upcoming events found.')).not.toBeInTheDocument()
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Try again' }))
+
+    expect(await screen.findByText('Rock Night')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Try again' })).not.toBeInTheDocument()
+  })
+
   it('sends only the filled filters when searching, and clears them', async () => {
     loginAs('user')
     const fetchMock = mockApi(() => ({ body: pageOf([event()]) }))

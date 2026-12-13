@@ -4,7 +4,7 @@ import { api, getToken } from '../api.js'
 import EventBanner from '../components/EventBanner.jsx'
 import ListSkeleton from '../components/ListSkeleton.jsx'
 import Message from '../components/Message.jsx'
-import { btnDanger, btnPrimary, card, cardHover, listItemIn, stagger } from '../ui.js'
+import { btnDanger, btnPrimary, btnSecondary, card, cardHover, listItemIn, stagger } from '../ui.js'
 
 const badge = {
   confirmed: 'bg-emerald-100 text-emerald-800',
@@ -15,12 +15,15 @@ export default function MyBookings() {
   const [bookings, setBookings] = useState([])
   const [loaded, setLoaded] = useState(false) // false until the first answer arrives
   const [message, setMessage] = useState(null) // { type: 'error' | 'success', text }
+  const [loadFailed, setLoadFailed] = useState(false) // the last load did not work
 
   async function loadBookings() {
     try {
       setBookings(await api('/api/bookings/me'))
+      setLoadFailed(false)
     } catch (err) {
       setMessage({ type: 'error', text: err.message })
+      setLoadFailed(true)
     }
     setLoaded(true)
   }
@@ -56,7 +59,20 @@ export default function MyBookings() {
 
       {!loaded && <ListSkeleton count={3} />}
 
-      {loaded && bookings.length === 0 && (
+      {loadFailed && (
+        <button
+          type="button"
+          className={`${btnSecondary} mb-4`}
+          onClick={() => {
+            setMessage(null)
+            loadBookings()
+          }}
+        >
+          Try again
+        </button>
+      )}
+
+      {loaded && !loadFailed && bookings.length === 0 && (
         <div className={`${card} animate-fade-in p-12 text-center motion-reduce:animate-none`}>
           <div aria-hidden="true" className="mx-auto mb-4 grid h-14 w-14 place-items-center rounded-full bg-indigo-50 text-indigo-600">
             <svg viewBox="0 0 24 24" className="h-7 w-7" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round">

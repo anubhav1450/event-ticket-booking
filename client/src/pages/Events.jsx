@@ -30,6 +30,7 @@ export default function Events() {
   const [applied, setApplied] = useState(emptyFilters) // the search the list on screen is showing
   const [tickets, setTickets] = useState({}) // tickets chosen for each event
   const [message, setMessage] = useState(null) // { type: 'error' | 'success', text }
+  const [failed, setFailed] = useState(null) // the search that could not be loaded, so Try again can repeat it
   const [paging, setPaging] = useState({ page: 1, totalPages: 1 })
   const isAdmin = getRole() === 'admin' // admins manage events, they do not book
 
@@ -43,8 +44,10 @@ export default function Events() {
       const data = await api(`/api/events/search?${query}`)
       setEvents(data.events)
       setPaging({ page: data.page, totalPages: data.totalPages })
+      setFailed(null)
     } catch (err) {
       setMessage({ type: 'error', text: err.message })
+      setFailed({ filters: currentFilters, page })
     }
     setLoaded(true)
   }
@@ -118,7 +121,20 @@ export default function Events() {
 
         {!loaded && <ListSkeleton />}
 
-        {loaded && events.length === 0 && (
+        {failed && (
+          <button
+            type="button"
+            className={`${btnSecondary} mb-4`}
+            onClick={() => {
+              setMessage(null)
+              loadEvents(failed.filters, failed.page)
+            }}
+          >
+            Try again
+          </button>
+        )}
+
+        {loaded && !failed && events.length === 0 && (
           <div className={`${card} animate-fade-in p-12 text-center motion-reduce:animate-none`}>
             <div aria-hidden="true" className="mx-auto mb-4 grid h-14 w-14 place-items-center rounded-full bg-indigo-50 text-indigo-600">
               <svg viewBox="0 0 24 24" className="h-7 w-7" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">

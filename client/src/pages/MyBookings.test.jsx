@@ -35,6 +35,23 @@ describe('My bookings page', () => {
     expect(await screen.findByText('You have no bookings yet.')).toBeInTheDocument()
   })
 
+  it('shows only the error and a Try again button when loading fails, and loads on retry', async () => {
+    loginAs('user')
+    let attempts = 0
+    mockApi(() => {
+      attempts += 1
+      return attempts === 1 ? { status: 500, body: { message: 'Something went wrong' } } : { body: [booking()] }
+    })
+    renderPage(<MyBookings />, { path: '/bookings' })
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Something went wrong')
+    expect(screen.queryByText('You have no bookings yet.')).not.toBeInTheDocument()
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Try again' }))
+
+    expect(await screen.findByText('Rock Night')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Try again' })).not.toBeInTheDocument()
+  })
+
   describe('Cancel button', () => {
     it('shows for a confirmed booking of an upcoming event', async () => {
       loginAs('user')
