@@ -30,7 +30,7 @@ Two versions are online at the same time, so they can be compared.
 
 ## Look and feel
 
-Styled with Tailwind only (no UI library). Cards for events and bookings, status badges, a loading skeleton, clear empty states, and success and error messages. It works from phone width up. Buttons and links have hover, press and focus effects, lists fade in one by one, and every animation is switched off for people who prefer reduced motion. Every input has a label, focus is always visible, and disabled buttons look disabled.
+Styled with Tailwind only (no UI library, and no outside images). The Events page has a hero with the search bar, and event cards with a coloured banner, a date badge, the price and a "seats left" bar. The bar compares the seats left with 100, because the server stores only the seats left, not the size of the hall. My bookings shows ticket-style cards, Login and Register have a side panel on wide screens, and there is a footer. There are also status badges, a loading skeleton, clear empty states, and a success message with a link to My bookings after booking. It works from phone width up. Buttons and links have hover, press and focus effects, lists fade in one by one, and every animation is switched off for people who prefer reduced motion. Every input has a label, focus is always visible, and disabled buttons look disabled.
 
 ## Built with
 
