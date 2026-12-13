@@ -76,6 +76,19 @@ describe('rate limit on login and register', () => {
     expect((await login(app, '1.1.1.1')).status).toBe(429)
   })
 
+  it('behind two proxies (Cloudflare and Render) counts the visitor, not the edge address', async () => {
+    const app = createApp({ authMax: 1 })
+    const edge = '172.70.0.1'
+
+    // two different visitors that arrive through the same edge address
+    expect((await login(app, `1.1.1.1, ${edge}`)).status).toBe(400)
+    expect((await login(app, `2.2.2.2, ${edge}`)).status).toBe(400)
+    // the same visitor again is blocked, even through another edge address
+    expect((await login(app, '1.1.1.1, 172.71.0.9')).status).toBe(429)
+    // a made-up address added by the visitor at the front does not give a new count
+    expect((await login(app, `9.9.9.9, 1.1.1.1, ${edge}`)).status).toBe(429)
+  })
+
   it('gives every app its own counter', async () => {
     const first = createApp({ authMax: 1 })
     await login(first)

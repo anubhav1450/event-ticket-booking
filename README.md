@@ -99,7 +99,7 @@ GitHub Actions (`.github/workflows/ci.yml`) runs on every pull request and every
 
 ### Server (`cd server && npm test`)
 
-Last run: **10 test files, 115 tests, all passed.**
+Last run: **10 test files, 116 tests, all passed.**
 
 | File | What it checks | Tests |
 |---|---|---|
@@ -109,7 +109,7 @@ Last run: **10 test files, 115 tests, all passed.**
 | `security.test.js` | helmet headers are sent and CORS still works | 2 |
 | `event.test.js` | events: add, list, search, update, delete, bad input is rejected, and paging | 53 |
 | `booking.test.js` | book, cancel, my bookings, add seats, admin cannot book, and bad input is rejected | 27 |
-| `rateLimit.test.js` | login (failed attempts only) and register are limited, each with its own counter per visitor | 6 |
+| `rateLimit.test.js` | login (failed attempts only) and register are limited, each with its own counter per visitor, also behind two proxies | 7 |
 | `health.test.js` | the health endpoint needs no login and is not rate limited | 2 |
 | `indexes.test.js` | the database indexes exist | 3 |
 | `testDb.test.js` | tests refuse to run on a database that is not `ticketing` | 4 |
@@ -155,7 +155,7 @@ The screens were also checked by hand (see Screenshots). Register is not covered
 - Input is checked with zod before it reaches the code that uses it: register and login, creating and updating events, booking, and adding seats. Bad input gets a 400 with a clear message. Fields that are not part of the request (like a `role` at registration, or an `_id` on an event) are dropped. Numbers sent as text (like `"2"`) are rejected
 - The password needs at least 6 characters
 - Security headers are added with helmet. CORS still lets only the frontend address call the API
-- Failed logins and registrations are rate limited, each with its own count: 10 per 15 minutes for each visitor. Successful logins are not counted (change it with `AUTH_RATE_LIMIT_MAX`), then a 429 with a clear message. The server trusts one proxy (`trust proxy`), because Render puts a proxy in front of it. The counts are kept in memory, so they reset when the server restarts or wakes up
+- Failed logins and registrations are rate limited, each with its own count: 10 per 15 minutes for each visitor. Successful logins are not counted (change it with `AUTH_RATE_LIMIT_MAX`), then a 429 with a clear message. The server trusts two proxies (`trust proxy`), because Cloudflare and Render's own proxy sit in front of it. The counts are kept in memory, so they reset when the server restarts or wakes up
 - The event lists are paged: `page` (default 1) and `limit` (default 10, at most 50). The answer is `{ events, page, limit, total, totalPages }`. A page or limit that is not a whole number of at least 1 gets a 400. The events and admin pages have Previous / Next buttons
 - `GET /api/health` answers `{ "status": "ok" }` with no login, for checking that the server is up
 - Events are indexed by date, category, venue and name, and bookings by user (newest first). The search matches words anywhere in a name, venue or category, which an index cannot speed up, so the date index matters most

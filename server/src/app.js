@@ -11,9 +11,9 @@ import { authLimiter } from './middleware/rateLimit.js'
 export function createApp({ authMax = Number(process.env.AUTH_RATE_LIMIT_MAX) || 10 } = {}) {
   const app = express()
 
-  // Render puts a proxy in front of the server. Trust that one proxy, so the limiter
-  // sees the real visitor address instead of counting everybody as the proxy.
-  app.set('trust proxy', 1)
+  // On Render two proxies sit in front of the server: Cloudflare and Render's own. Trust both, so the
+  // limiter sees the real visitor address. With 1 it saw a Cloudflare address, shared by many visitors.
+  app.set('trust proxy', 2)
 
   // The frontend is on another origin, so its browser must be allowed to read our answers
   app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }))
