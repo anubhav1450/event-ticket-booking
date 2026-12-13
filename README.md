@@ -43,7 +43,8 @@ JWT_SECRET=any-long-random-text
 ```
 
 Important: keep the database name `ticketing` in `MONGO_URI`. The tests
-automatically use a separate database called `ticketing_test`.
+automatically use a separate database called `ticketing_test`. If the name
+is different, the tests stop with an error instead of touching your data.
 
 Create an admin account, then start the server:
 
@@ -75,7 +76,7 @@ npm test
 
 ## Test report
 
-Last run: **5 test files, 30 tests, all passed.**
+Last run: **6 test files, 35 tests, all passed.**
 
 | File | What it checks | Tests |
 |---|---|---|
@@ -83,7 +84,8 @@ Last run: **5 test files, 30 tests, all passed.**
 | `admin.test.js` | admin accounts, role cannot be faked | 2 |
 | `cors.test.js` | frontend is allowed to call the API | 1 |
 | `event.test.js` | events: add, list, search, update, delete | 9 |
-| `booking.test.js` | book, cancel, my bookings, add seats | 11 |
+| `booking.test.js` | book, cancel, my bookings, add seats, admin cannot book | 12 |
+| `testDb.test.js` | tests refuse to run on a database that is not `ticketing` | 4 |
 
 The frontend was checked by hand (see Screenshots). It has no automated tests yet.
 
