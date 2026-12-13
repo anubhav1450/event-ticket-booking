@@ -26,7 +26,9 @@ npm run build
 npm run lint      # oxlint
 ```
 
-There are no frontend tests and no CI yet.
+There are no frontend tests yet.
+
+CI (`.github/workflows/ci.yml`) runs on pushes to `main` and on pull requests: the server tests against a `mongo:7` service container (`MONGO_URI=mongodb://localhost:27017/ticketing`, dummy `JWT_SECRET`, so no secrets and never Atlas), plus client lint and build on Node 20.
 
 ## Architecture
 

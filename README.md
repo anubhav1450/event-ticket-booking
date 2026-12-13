@@ -74,6 +74,13 @@ cd server
 npm test
 ```
 
+## Continuous integration
+
+GitHub Actions (`.github/workflows/ci.yml`) runs on every pull request and every push to `main`:
+
+- **Server tests** against a throw-away MongoDB container
+- **Client lint and build**
+
 ## Test report
 
 Last run: **6 test files, 35 tests, all passed.**
@@ -155,4 +162,4 @@ client/src/
 
 - Frontend tests
 - Nicer design
-- Deploy and add CI
+- Deploy only when CI passes

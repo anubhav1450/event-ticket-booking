@@ -66,13 +66,13 @@ prompts/               empty (to be filled in v2)
 
 ## Known gaps in v1
 - (Fixed in v1) Test database URI now goes through `getTestUri()` in `server/tests/helpers/testDb.js`, which refuses any database that is not `ticketing`.
-- No frontend tests, no CI, no input-validation library, no rate limiting or security headers.
+- No frontend tests, no input-validation library, no rate limiting or security headers.
 - No pagination, logging, health-check endpoint or caching.
 - Basic UI only; no seat selection, payments, email, password reset or refresh tokens.
 - Free Render plan sleeps when idle.
 
 ## Planned for v2 (suggested order)
-1. CI/CD with GitHub Actions: run tests on every push, deploy only when they pass.
+1. CI/CD with GitHub Actions: run tests on pushes to main and on pull requests (done: `.github/workflows/ci.yml`); deploy only when they pass (needs a required check on `main`, see branch protection).
 2. Frontend tests (Vitest + React Testing Library).
 3. Validation (zod or similar), helmet, rate limiting.
 4. Scalability: pagination, indexes, logging, health check, transactions or idempotency for bookings.
