@@ -10,13 +10,13 @@ import { btnPrimary, btnSecondary, card, cardHover, input, inputBase, label, lis
 
 const emptyFilters = { name: '', venue: '', category: '', from: '', to: '', minPrice: '', maxPrice: '' }
 
-// The filter boxes: [field, label, extra input props]. On a phone the three text boxes
-// use the full width, and the price and date boxes sit in pairs, so the list starts sooner.
+// The filter boxes: [field, label, extra input props]. On a phone the name box uses the full
+// width and the other boxes sit in pairs, so the list starts sooner.
 const wide = 'col-span-2 sm:col-span-1'
 const filterFields = [
   ['name', 'Name', { placeholder: 'Name' }, wide],
-  ['venue', 'Venue', { placeholder: 'Venue' }, wide],
-  ['category', 'Category', { placeholder: 'Category' }, wide],
+  ['venue', 'Venue', { placeholder: 'Venue' }],
+  ['category', 'Category', { placeholder: 'Category' }],
   ['minPrice', 'Min price', { type: 'number', placeholder: 'Min price' }],
   ['maxPrice', 'Max price', { type: 'number', placeholder: 'Max price' }],
   ['from', 'From date', { type: 'date' }],
