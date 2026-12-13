@@ -3,8 +3,18 @@
 A small website where people can book tickets for events.
 Admins add and manage the events. It is built test-first (TDD).
 
-**Live:** https://event-ticket-booking-vert-six.vercel.app
-(the backend runs on Render's free plan, so the first request after a pause can take up to a minute)
+## Live versions
+
+Two versions are online at the same time, so they can be compared.
+
+| Version | Frontend | Backend | Built from |
+|---|---|---|---|
+| **v1** (the first finished version) | https://event-ticket-booking-vert-six.vercel.app | https://ticket-booking-api-s5ht.onrender.com | the `main` branch, also saved as the git tag `v1` |
+| **v2** (CI, frontend tests, input validation, rate limiting, paging, new design) | https://event-ticket-booking-git-v2-anubhav1450.vercel.app | https://ticket-booking-api-v2.onrender.com | the `v2` branch |
+
+- **Same database:** both versions use the same MongoDB Atlas database, so an account or a booking made on one version also shows on the other.
+- **Slow first load:** both backends run on Render's free plan and go to sleep when nobody uses them, so the first request after a pause can take 30 to 50 seconds. After that it is fast.
+- **Health check:** the v2 backend answers `/api/health` (v1 does not have it).
 
 ## What it can do
 
