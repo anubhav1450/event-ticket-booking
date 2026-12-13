@@ -79,9 +79,11 @@ npm test
 GitHub Actions (`.github/workflows/ci.yml`) runs on every pull request and every push to `main`:
 
 - **Server tests** against a throw-away MongoDB container
-- **Client lint and build**
+- **Client tests, lint and build**
 
 ## Test report
+
+### Server (`cd server && npm test`)
 
 Last run: **6 test files, 35 tests, all passed.**
 
@@ -94,7 +96,22 @@ Last run: **6 test files, 35 tests, all passed.**
 | `booking.test.js` | book, cancel, my bookings, add seats, admin cannot book | 12 |
 | `testDb.test.js` | tests refuse to run on a database that is not `ticketing` | 4 |
 
-The frontend was checked by hand (see Screenshots). It has no automated tests yet.
+### Frontend (`cd client && npm test`)
+
+Last run: **6 test files, 29 tests, all passed.** They use Vitest and React Testing Library with `fetch` mocked, so no backend or database is needed.
+
+| File | What it checks | Tests |
+|---|---|---|
+| `Login.test.jsx` | good login stores the token and moves on, bad login shows the error | 2 |
+| `Events.test.jsx` | events list, search filters and Clear, Book button (sold out, already started, hidden for admins), booking | 9 |
+| `Navbar.test.jsx` | menu links for users and admins, logout | 4 |
+| `MyBookings.test.jsx` | bookings list, when Cancel shows, cancelling | 6 |
+| `Admin.test.jsx` | add event, delete (with confirm), add seats, server errors, non-admins redirected | 6 |
+| `test/helpers.test.jsx` | the small test helpers | 2 |
+
+**These frontend tests were added after the screens were built. They were not written test-first** (the server was). To check that each one can really fail, I broke the matching behaviour on purpose once, saw the test fail, then put the code back.
+
+The screens were also checked by hand (see Screenshots). Register is not covered.
 
 ## API
 
@@ -160,6 +177,6 @@ client/src/
 
 ## What I would do next
 
-- Frontend tests
+- Test the Register page
 - Nicer design
 - Deploy only when CI passes

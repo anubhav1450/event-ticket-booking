@@ -13,7 +13,7 @@ Built test-first (TDD). v1 is finished and deployed. v2 is the next iteration.
 
 ## Stack
 - Backend: Node, Express 5, Mongoose 9, MongoDB Atlas, bcryptjs, jsonwebtoken, cors, dotenv. ES modules.
-- Tests: Vitest + Supertest (35 tests, 6 files, run with `--no-file-parallelism` because they share one test database).
+- Tests: Vitest + Supertest on the server, Vitest + React Testing Library on the client (server: 35 tests in 6 files, run with `--no-file-parallelism` because they share one test database; client: 29 tests in 6 files).
 - Frontend: React 19, Vite 8, Tailwind v4, react-router-dom 7. Plain `useState`/`useEffect` and a small `fetch` helper (`client/src/api.js`).
 
 ## Folder layout
@@ -66,14 +66,14 @@ prompts/               empty (to be filled in v2)
 
 ## Known gaps in v1
 - (Fixed in v1) Test database URI now goes through `getTestUri()` in `server/tests/helpers/testDb.js`, which refuses any database that is not `ticketing`.
-- No frontend tests, no input-validation library, no rate limiting or security headers.
+- Frontend tests exist (29, added after the screens were built; Register not covered). No input-validation library, no rate limiting or security headers.
 - No pagination, logging, health-check endpoint or caching.
 - Basic UI only; no seat selection, payments, email, password reset or refresh tokens.
 - Free Render plan sleeps when idle.
 
 ## Planned for v2 (suggested order)
 1. CI/CD with GitHub Actions: run tests on pushes to main and on pull requests (done: `.github/workflows/ci.yml`); deploy only when they pass (needs a required check on `main`, see branch protection).
-2. Frontend tests (Vitest + React Testing Library).
+2. Frontend tests (Vitest + React Testing Library) (done: Login, Events, Navbar, MyBookings, Admin; added after the screens, not test-first).
 3. Validation (zod or similar), helmet, rate limiting.
 4. Scalability: pagination, indexes, logging, health check, transactions or idempotency for bookings.
 5. Product features: better responsive UI, admin dashboard, email confirmation, refresh tokens, password reset.

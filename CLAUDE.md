@@ -26,9 +26,16 @@ npm run build
 npm run lint      # oxlint
 ```
 
-There are no frontend tests yet.
+Client tests run from `client/` (Vitest + React Testing Library + jsdom, `fetch` mocked):
 
-CI (`.github/workflows/ci.yml`) runs on pushes to `main` and on pull requests: the server tests against a `mongo:7` service container (`MONGO_URI=mongodb://localhost:27017/ticketing`, dummy `JWT_SECRET`, so no secrets and never Atlas), plus client lint and build on Node 20.
+```bash
+npm test                                   # vitest run
+npx vitest run src/pages/Events.test.jsx   # one test file
+```
+
+Shared helpers are in `client/src/test/helpers.jsx` (`loginAs(role)` stores a fake token, `mockApi(handler)` replaces `fetch`, `renderPage(ui, { path })` wraps a page in a router). The frontend tests were added after the screens, not test-first. Register is not covered.
+
+CI (`.github/workflows/ci.yml`) runs on pushes to `main` and on pull requests: the server tests against a `mongo:7` service container (`MONGO_URI=mongodb://localhost:27017/ticketing`, dummy `JWT_SECRET`, so no secrets and never Atlas), plus client tests, lint and build on Node 20.
 
 ## Architecture
 
